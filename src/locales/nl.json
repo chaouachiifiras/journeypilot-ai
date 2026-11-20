@@ -388,5 +388,12 @@
     "calendar_failed": "De reis kon niet aan je Agenda worden toegevoegd. Probeer het opnieuw.",
     "offline_copy": "Je bent offline: dit is de kopie die op je toestel is opgeslagen.",
     "shared_with": "Gepland met JourneyPilot AI"
+  },
+  "retry": {
+    "title": "Deze reis is niet volledig aangemaakt",
+    "desc": "De verbinding werd verbroken terwijl je reisplan werd geschreven. Je reis is opgeslagen: probeer het opnieuw, dan wordt alleen het gedetailleerde plan opnieuw gemaakt.",
+    "button": "Opnieuw proberen",
+    "busy": "Je reisplan wordt opnieuw gemaakt…",
+    "failed": "Het lukt nog niet. Probeer het zo meteen opnieuw."
   }
 }

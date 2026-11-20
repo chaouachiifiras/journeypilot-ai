@@ -388,5 +388,12 @@
     "calendar_failed": "Die Reise konnte nicht zum Kalender hinzugefügt werden. Bitte versuche es erneut.",
     "offline_copy": "Du bist offline: Das ist die auf deinem Gerät gespeicherte Kopie.",
     "shared_with": "Geplant mit JourneyPilot AI"
+  },
+  "retry": {
+    "title": "Diese Reise wurde nicht fertig erstellt",
+    "desc": "Die Verbindung wurde unterbrochen, während dein Reiseplan geschrieben wurde. Deine Reise ist gespeichert: Versuche es erneut, dann wird nur der detaillierte Plan neu erstellt.",
+    "button": "Erneut versuchen",
+    "busy": "Dein Reiseplan wird neu erstellt…",
+    "failed": "Es klappt noch nicht. Bitte versuche es gleich noch einmal."
   }
 }

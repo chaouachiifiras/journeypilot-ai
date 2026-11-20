@@ -411,5 +411,12 @@
     "calendar_failed": "Couldn't add the trip to your Calendar. Please try again.",
     "offline_copy": "You're offline: this is the copy saved on your device.",
     "shared_with": "Planned with JourneyPilot AI"
+  },
+  "retry": {
+    "title": "This trip didn't finish generating",
+    "desc": "The connection was cut while your itinerary was being written. Your trip is saved: try again and only the detailed plan will be regenerated.",
+    "button": "Try again",
+    "busy": "Generating your itinerary again…",
+    "failed": "Still not working. Please try again in a moment."
   }
 }

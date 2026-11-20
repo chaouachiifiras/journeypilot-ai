@@ -411,5 +411,12 @@
     "calendar_failed": "Impossible d'ajouter le voyage au Calendrier. Réessayez.",
     "offline_copy": "Vous êtes hors ligne : voici la copie enregistrée sur votre appareil.",
     "shared_with": "Préparé avec JourneyPilot AI"
+  },
+  "retry": {
+    "title": "La génération de ce voyage n'a pas abouti",
+    "desc": "La connexion a été coupée pendant l'écriture de votre programme. Votre voyage est enregistré : réessayez, seul le programme détaillé sera régénéré.",
+    "button": "Réessayer",
+    "busy": "Nouvelle génération de votre programme…",
+    "failed": "Ça ne marche toujours pas. Réessayez dans un instant."
   }
 }

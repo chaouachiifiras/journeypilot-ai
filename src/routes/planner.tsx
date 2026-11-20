@@ -171,8 +171,10 @@ function Planner() {
   const submitTrip = async (payload: TripPayload) => {
     setSubmitting(true);
     setPhase(0);
+    let tripId: string | null = null;
     try {
       const skeleton = await createSkeleton({ data: payload });
+      tripId = skeleton.id;
       setPhase(1);
       await createPlan({ data: { ...payload, id: skeleton.id } });
       logEvent("trip_generated", { country: payload.country, days: payload.days });
@@ -183,6 +185,11 @@ function Planner() {
       if (message.startsWith("PAYWALL_REQUIRED")) {
         pendingPayloadRef.current = payload;
         setPaywallOpen(true);
+      } else if (tripId) {
+        // The trip and its skeleton exist; only the detailed plan failed (often a cut
+        // connection on long trips). Its page offers "Try again" without refilling the form.
+        navigate({ to: "/trip/$id", params: { id: tripId } });
+        return;
       } else {
         toast.error(message || t("planner.errors.generate_failed"));
       }

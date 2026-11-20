@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
@@ -9,7 +9,7 @@ import {
   Compass, Wallet, Bus, CloudSun, ShieldCheck, Clock, Gem, ExternalLink,
   Sunrise, Sunset, Moon, Sun, Utensils, X, CalendarDays, Footprints, Lightbulb,
   Navigation, Sparkles, Star, PiggyBank, LifeBuoy, TrendingUp, CircleDollarSign, Map as MapIcon,
-  Heart, Timer, Route as RouteIcon, AlertCircle, Share2, CalendarPlus, WifiOff, Loader2,
+  Heart, Timer, Route as RouteIcon, AlertCircle, Share2, CalendarPlus, WifiOff, Loader2, RotateCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -24,7 +24,7 @@ import { SpotPhotoImage } from "@/components/media/SpotPhotoImage";
 import { Recommendations } from "@/components/trip/Recommendations";
 import { Activities } from "@/components/trip/Activities";
 import { PoseGuide } from "@/components/trip/PoseGuide";
-import { getTrip, getTripSkeleton } from "@/lib/trips.functions";
+import { getTrip, getTripSkeleton, retryTripPlan } from "@/lib/trips.functions";
 import { getPhotoSpots } from "@/lib/photospots.functions";
 import { getPlacePhotos, type PlacePhotoLite } from "@/lib/place-photos.functions";
 import { useAnonSession } from "@/lib/anon-session";
@@ -123,6 +123,25 @@ function TripView() {
   const fetchTrip = useServerFn(getTrip);
   const fetchSkeleton = useServerFn(getTripSkeleton);
   const fetchPhotos = useServerFn(getPlacePhotos);
+  const retryPlan = useServerFn(retryTripPlan);
+  const queryClient = useQueryClient();
+  const [retrying, setRetrying] = useState(false);
+
+  // A failed (or stuck) generation keeps the trip and its skeleton: only the detailed
+  // plan is regenerated, from the parameters stored on the trip.
+  const retryGeneration = async () => {
+    setRetrying(true);
+    try {
+      await retryPlan({ data: { id } });
+      await queryClient.invalidateQueries({ queryKey: ["trip", id] });
+      await queryClient.invalidateQueries({ queryKey: ["trips"] });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      toast.error(message.startsWith("PAYWALL_REQUIRED") ? message.replace(/^PAYWALL_REQUIRED:\s*/, "") : t("retry.failed"));
+    } finally {
+      setRetrying(false);
+    }
+  };
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("itinerary");
 
   // Swipe left/right to move between tabs. Ignored when the gesture starts inside a
@@ -257,11 +276,11 @@ function TripView() {
     currency: string; travel_style: string; status: string; plan: Plan | null;
   };
 
-  if (trip.status === "pending") {
+  if (trip.status === "pending" || retrying) {
     return (
       <div className="min-h-screen pb-tabbar">
         <AppHeader />
-        <Composing label={t("trip.loading")} />
+        <Composing label={retrying ? t("retry.busy") : t("trip.loading")} />
       </div>
     );
   }
@@ -271,11 +290,17 @@ function TripView() {
         <AppHeader />
         <EmptyState
           icon={AlertCircle}
-          title={t("trip.not_found")}
+          title={t("retry.title")}
+          desc={t("retry.desc")}
           action={
-            <Link to="/planner" className="btn btn-primary">
-              <Sparkles /> {t("nav.plan")}
-            </Link>
+            <div className="flex flex-col items-center gap-3">
+              <button type="button" className="btn btn-primary" onClick={retryGeneration}>
+                <RotateCw /> {t("retry.button")}
+              </button>
+              <Link to="/planner" className="text-sm font-semibold text-muted-foreground">
+                {t("nav.plan")}
+              </Link>
+            </div>
           }
         />
       </div>
