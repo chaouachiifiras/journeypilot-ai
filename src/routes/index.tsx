@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,6 +11,8 @@ import hero from "@/assets/hero-journey.jpg";
 import mountains from "@/assets/scene-mountains.jpg";
 import riad from "@/assets/scene-riad.jpg";
 import kyoto from "@/assets/scene-kyoto.jpg";
+import { useAnonSession } from "@/lib/anon-session";
+import { takeFirstLaunch } from "@/lib/first-launch";
 
 export const Route = createFileRoute("/")({
   component: Welcome,
@@ -26,6 +29,14 @@ const reveal = {
 
 function Welcome() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { ready, isAnonymous } = useAnonSession();
+
+  // New mobile users (not signed in) land on the planner on first launch.
+  useEffect(() => {
+    if (!ready || !isAnonymous) return;
+    if (takeFirstLaunch()) navigate({ to: "/planner", replace: true });
+  }, [ready, isAnonymous, navigate]);
 
   const facts = [
     { icon: BadgeCheck, key: "real_places" },

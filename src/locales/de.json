@@ -20,6 +20,8 @@
   "planner": {
     "title": "Gestalten Sie Ihre Reise",
     "subtitle": "Sechs Fragen. Eine außergewöhnliche Reise.",
+    "welcome_title": "Wohin möchtest du reisen?",
+    "welcome_subtitle": "Deine maßgeschneiderte Reise, fertig in 30 Sekunden. Kostenlos, 2 Reisen inklusive.",
     "country": "Land",
     "country_ph": "Japan, Marokko, Italien…",
     "city": "Stadt",

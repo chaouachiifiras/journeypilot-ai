@@ -20,6 +20,8 @@
   "planner": {
     "title": "Composez votre voyage",
     "subtitle": "Six questions. Un voyage remarquable.",
+    "welcome_title": "Où voulez-vous partir ?",
+    "welcome_subtitle": "Votre voyage sur mesure, prêt en 30 secondes. Gratuit, 2 voyages offerts.",
     "country": "Pays",
     "country_ph": "Japon, Maroc, Italie…",
     "city": "Ville",

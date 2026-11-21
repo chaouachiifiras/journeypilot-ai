@@ -17,6 +17,7 @@ import { PaywallDialog } from "@/components/paywall/PaywallDialog";
 import { PlaceAutocomplete, type AutocompleteOption } from "@/components/planner/PlaceAutocomplete";
 import { useAnonSession } from "@/lib/anon-session";
 import { logEvent } from "@/lib/analytics";
+import { takePlannerWelcome } from "@/lib/first-launch";
 import { generateTripSkeleton, generateTripPlan } from "@/lib/trips.functions";
 import { searchCities } from "@/lib/geocoding.functions";
 import { getCountryOptions, filterCountries } from "@/lib/countries";
@@ -118,10 +119,12 @@ function Planner() {
   const [authOpen, setAuthOpen] = useState(false);
   const pendingPayloadRef = useRef<TripPayload | null>(null);
   const resumedRef = useRef(false);
+  const [welcome, setWelcome] = useState(false);
 
   // Funnel step 1: the planner form is shown (anonymous visitors included).
   useEffect(() => {
     logEvent("planner_started");
+    if (takePlannerWelcome()) setWelcome(true);
   }, []);
 
   const toggleInterest = (k: string) =>
@@ -262,8 +265,8 @@ function Planner() {
             <span className="glass-dark inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white">
               <Sparkles className="h-3.5 w-3.5 text-[#e9c27f]" /> {t("ui.planner.eyebrow")}
             </span>
-            <h1 className="display-lg mt-5 text-white">{t("planner.title")}</h1>
-            <p className="mt-3 max-w-lg text-[rgba(255,255,255,0.85)]">{t("planner.subtitle")}</p>
+            <h1 className="display-lg mt-5 text-white">{welcome ? t("planner.welcome_title") : t("planner.title")}</h1>
+            <p className="mt-3 max-w-lg text-[rgba(255,255,255,0.85)]">{welcome ? t("planner.welcome_subtitle") : t("planner.subtitle")}</p>
           </motion.div>
         </div>
       </section>

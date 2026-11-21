@@ -20,6 +20,8 @@
   "planner": {
     "title": "Design your journey",
     "subtitle": "Six questions. One remarkable trip.",
+    "welcome_title": "Where do you want to go?",
+    "welcome_subtitle": "Your tailor-made trip, ready in 30 seconds. Free, 2 trips included.",
     "country": "Country",
     "country_ph": "Japan, Morocco, Italy…",
     "city": "City",

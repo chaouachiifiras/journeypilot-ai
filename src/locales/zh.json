@@ -20,6 +20,8 @@
   "planner": {
     "title": "规划您的旅程",
     "subtitle": "六个问题，成就一次非凡旅行。",
+    "welcome_title": "你想去哪里？",
+    "welcome_subtitle": "为你量身定制的旅行，30 秒即可完成。免费，赠送 2 次旅行。",
     "country": "国家",
     "country_ph": "日本、摩洛哥、意大利…",
     "city": "城市",

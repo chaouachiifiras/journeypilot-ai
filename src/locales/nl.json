@@ -20,6 +20,8 @@
   "planner": {
     "title": "Stel uw reis samen",
     "subtitle": "Zes vragen. Eén bijzondere reis.",
+    "welcome_title": "Waar wil je naartoe?",
+    "welcome_subtitle": "Je reis op maat, klaar in 30 seconden. Gratis, 2 reizen inbegrepen.",
     "country": "Land",
     "country_ph": "Japan, Marokko, Italië…",
     "city": "Stad",
