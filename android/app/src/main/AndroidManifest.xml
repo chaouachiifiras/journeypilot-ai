@@ -54,4 +54,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Advertising ID: used by the Meta SDK to attribute installs from Meta ads (declared in Play Console). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 </manifest>
