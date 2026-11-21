@@ -7,8 +7,8 @@ import { z } from "zod";
 import { getGateway } from "./ai-gateway.server";
 import { hasActivePremiumEntitlement } from "./revenuecat.server";
 
-/** Every account gets exactly 1 free trip, ever; after that an active subscription is required. */
-const FREE_TRIP_LIMIT = 1;
+/** Every account gets 2 free trips, ever; after that an active subscription is required. */
+const FREE_TRIP_LIMIT = 2;
 // Requires REVENUECAT_SECRET_API_KEY in Lovable secrets — without it, entitlement checks throw
 // and every user past their free trip is blocked. Set the secret before deploying this.
 export const PAYWALL_ENABLED = true;

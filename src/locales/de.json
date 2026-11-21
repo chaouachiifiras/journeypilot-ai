@@ -262,8 +262,8 @@
   },
   "paywall": {
     "title": "Auf Premium upgraden",
-    "subtitle": "Du hast deine kostenlose Reise genutzt. Wähle ein Abo, um weiter zu planen.",
-    "subtitle_web": "Sie haben Ihre kostenlose Reise bereits genutzt. Abonnieren Sie über die JourneyPilot Android-App, um weiter zu planen.",
+    "subtitle": "Du hast deine 2 kostenlosen Reisen genutzt. Wähle ein Abo, um weiter zu planen.",
+    "subtitle_web": "Du hast deine 2 kostenlosen Reisen genutzt. Abonniere über die JourneyPilot Android-App, um weiter zu planen.",
     "subscribe": "Abonnieren",
     "get_android_app": "Android-App herunterladen",
     "restore": "Käufe wiederherstellen",

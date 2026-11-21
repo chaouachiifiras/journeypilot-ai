@@ -262,8 +262,8 @@
   },
   "paywall": {
     "title": "Passer à Premium",
-    "subtitle": "Vous avez utilisé votre voyage gratuit. Choisissez une formule pour continuer à planifier.",
-    "subtitle_web": "Vous avez utilisé votre voyage gratuit. Abonnez-vous depuis l'application Android JourneyPilot pour continuer à planifier.",
+    "subtitle": "Vous avez utilisé vos 2 voyages gratuits. Choisissez une formule pour continuer à planifier.",
+    "subtitle_web": "Vous avez utilisé vos 2 voyages gratuits. Abonnez-vous depuis l'application Android JourneyPilot pour continuer à planifier.",
     "subscribe": "S'abonner",
     "get_android_app": "Télécharger l'application Android",
     "restore": "Restaurer mes achats",

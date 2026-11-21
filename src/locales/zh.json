@@ -261,8 +261,8 @@
   },
   "paywall": {
     "title": "升级到高级版",
-    "subtitle": "你已使用免费行程。选择一个方案继续规划。",
-    "subtitle_web": "您的免费行程已用完。请从 JourneyPilot 安卓应用订阅以继续规划。",
+    "subtitle": "您已用完 2 次免费行程。选择一个方案继续规划。",
+    "subtitle_web": "您已用完 2 次免费行程。请在 JourneyPilot 安卓应用中订阅，继续规划。",
     "subscribe": "订阅",
     "get_android_app": "获取安卓应用",
     "restore": "恢复购买",

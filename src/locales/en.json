@@ -262,8 +262,8 @@
   },
   "paywall": {
     "title": "Upgrade to Premium",
-    "subtitle": "You've used your free trip. Choose a plan to keep planning.",
-    "subtitle_web": "You've used your free trip. Subscribe from the JourneyPilot Android app to keep planning.",
+    "subtitle": "You've used your 2 free trips. Choose a plan to keep planning.",
+    "subtitle_web": "You've used your 2 free trips. Subscribe from the JourneyPilot Android app to keep planning.",
     "subscribe": "Subscribe",
     "get_android_app": "Get the Android app",
     "restore": "Restore purchases",
