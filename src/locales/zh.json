@@ -21,7 +21,7 @@
     "title": "规划您的旅程",
     "subtitle": "六个问题，成就一次非凡旅行。",
     "welcome_title": "你想去哪里？",
-    "welcome_subtitle": "为你量身定制的旅行，30 秒即可完成。免费，赠送 2 次旅行。",
+    "welcome_subtitle": "为你量身定制的旅行，30 秒即可完成。首次行程免费。",
     "country": "国家",
     "country_ph": "日本、摩洛哥、意大利…",
     "city": "城市",
@@ -263,8 +263,8 @@
   },
   "paywall": {
     "title": "升级到高级版",
-    "subtitle": "您已用完 2 次免费行程。选择一个方案继续规划。",
-    "subtitle_web": "您已用完 2 次免费行程。请在 JourneyPilot 安卓应用中订阅，继续规划。",
+    "subtitle": "您已用完免费行程。选择一个方案继续规划。",
+    "subtitle_web": "您已用完免费行程。请在 JourneyPilot 安卓应用中订阅，继续规划。",
     "subscribe": "订阅",
     "get_android_app": "获取安卓应用",
     "restore": "恢复购买",
@@ -277,7 +277,11 @@
     "per_year": "{{price}} / 年",
     "per_month": "{{price}} / 月",
     "annual_equiv": "仅 {{price}} / 月",
-    "save": "省 {{percent}}%"
+    "save": "省 {{percent}}%",
+    "trial_badge": "免费试用 {{days}} 天",
+    "trial_detail": "免费 {{days}} 天，之后 {{price}} / 年",
+    "try_free": "免费试用 {{days}} 天",
+    "trial_note": "试用期内不会扣费。可随时在账户设置中取消。"
   },
   "common": { "cancel": "取消", "delete": "删除", "save": "保存", "loading": "加载中…", "close": "关闭" },
   "ui": {

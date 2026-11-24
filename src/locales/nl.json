@@ -21,7 +21,7 @@
     "title": "Stel uw reis samen",
     "subtitle": "Zes vragen. Eén bijzondere reis.",
     "welcome_title": "Waar wil je naartoe?",
-    "welcome_subtitle": "Je reis op maat, klaar in 30 seconden. Gratis, 2 reizen inbegrepen.",
+    "welcome_subtitle": "Je reis op maat, klaar in 30 seconden. Je eerste reis is gratis.",
     "country": "Land",
     "country_ph": "Japan, Marokko, Italië…",
     "city": "Stad",
@@ -264,8 +264,8 @@
   },
   "paywall": {
     "title": "Upgraden naar Premium",
-    "subtitle": "Je hebt je 2 gratis reizen gebruikt. Kies een abonnement om verder te plannen.",
-    "subtitle_web": "Je hebt je 2 gratis reizen gebruikt. Neem een abonnement via de JourneyPilot Android-app om verder te plannen.",
+    "subtitle": "Je hebt je gratis reis gebruikt. Kies een abonnement om verder te plannen.",
+    "subtitle_web": "Je hebt je gratis reis gebruikt. Neem een abonnement via de JourneyPilot Android-app om verder te plannen.",
     "subscribe": "Abonneren",
     "get_android_app": "Download de Android-app",
     "restore": "Aankopen herstellen",
@@ -278,7 +278,11 @@
     "per_year": "{{price}} / jaar",
     "per_month": "{{price}} / maand",
     "annual_equiv": "Slechts {{price}} / maand",
-    "save": "−{{percent}}%"
+    "save": "−{{percent}}%",
+    "trial_badge": "{{days}} dagen gratis",
+    "trial_detail": "{{days}} dagen gratis, daarna {{price}} / jaar",
+    "try_free": "Probeer {{days}} dagen gratis",
+    "trial_note": "Tijdens de proefperiode wordt niets afgeschreven. Altijd opzegbaar in je accountinstellingen."
   },
   "common": { "cancel": "Annuleren", "delete": "Verwijderen", "save": "Opslaan", "loading": "Laden…", "close": "Sluiten" },
   "ui": {

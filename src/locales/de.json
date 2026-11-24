@@ -21,7 +21,7 @@
     "title": "Gestalten Sie Ihre Reise",
     "subtitle": "Sechs Fragen. Eine außergewöhnliche Reise.",
     "welcome_title": "Wohin möchtest du reisen?",
-    "welcome_subtitle": "Deine maßgeschneiderte Reise, fertig in 30 Sekunden. Kostenlos, 2 Reisen inklusive.",
+    "welcome_subtitle": "Deine maßgeschneiderte Reise, fertig in 30 Sekunden. Deine erste Reise ist kostenlos.",
     "country": "Land",
     "country_ph": "Japan, Marokko, Italien…",
     "city": "Stadt",
@@ -264,8 +264,8 @@
   },
   "paywall": {
     "title": "Auf Premium upgraden",
-    "subtitle": "Du hast deine 2 kostenlosen Reisen genutzt. Wähle ein Abo, um weiter zu planen.",
-    "subtitle_web": "Du hast deine 2 kostenlosen Reisen genutzt. Abonniere über die JourneyPilot Android-App, um weiter zu planen.",
+    "subtitle": "Du hast deine kostenlose Reise genutzt. Wähle ein Abo, um weiter zu planen.",
+    "subtitle_web": "Du hast deine kostenlose Reise genutzt. Abonniere über die JourneyPilot Android-App, um weiter zu planen.",
     "subscribe": "Abonnieren",
     "get_android_app": "Android-App herunterladen",
     "restore": "Käufe wiederherstellen",
@@ -278,7 +278,11 @@
     "per_year": "{{price}} / Jahr",
     "per_month": "{{price}} / Monat",
     "annual_equiv": "Nur {{price}} / Monat",
-    "save": "−{{percent}} %"
+    "save": "−{{percent}} %",
+    "trial_badge": "{{days}} Tage gratis",
+    "trial_detail": "{{days}} Tage gratis, danach {{price}} / Jahr",
+    "try_free": "{{days}} Tage gratis testen",
+    "trial_note": "Während des Tests wird nichts abgebucht. Jederzeit in deinen Kontoeinstellungen kündbar."
   },
   "common": { "cancel": "Abbrechen", "delete": "Löschen", "save": "Speichern", "loading": "Wird geladen…", "close": "Schließen" },
   "ui": {

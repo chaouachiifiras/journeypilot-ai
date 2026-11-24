@@ -19,7 +19,19 @@ const TERMS_URL =
 const ENTITLEMENT_ID = "journeypilot_ai_premium";
 
 type Plan = "annual" | "monthly";
-type PlanInfo = { price: string; perMonth: string | null; amount: number };
+type PlanInfo = { price: string; perMonth: string | null; amount: number; trialDays: number | null };
+
+const DAYS_PER_UNIT: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
+
+/**
+ * Length of the free trial the store offers this user, or null. Google Play only returns
+ * offers the user is eligible for, so someone who already had a trial gets null here.
+ */
+function freeTrialDays(introPrice: { price: number; periodUnit: string; periodNumberOfUnits: number } | null) {
+  if (!introPrice || introPrice.price !== 0) return null;
+  const days = (DAYS_PER_UNIT[introPrice.periodUnit] ?? 0) * introPrice.periodNumberOfUnits;
+  return days > 0 ? days : null;
+}
 
 export function PaywallDialog({
   open,
@@ -47,7 +59,12 @@ export function PaywallDialog({
           if (cancelled || !current) return;
           const info = (pkg: typeof current.annual): PlanInfo | undefined =>
             pkg
-              ? { price: pkg.product.priceString, perMonth: pkg.product.pricePerMonthString, amount: pkg.product.price }
+              ? {
+                  price: pkg.product.priceString,
+                  perMonth: pkg.product.pricePerMonthString,
+                  amount: pkg.product.price,
+                  trialDays: freeTrialDays(pkg.product.introPrice),
+                }
               : undefined;
           const next = { annual: info(current.annual), monthly: info(current.monthly) };
           setPlans(next);
@@ -67,6 +84,8 @@ export function PaywallDialog({
     annual && monthly && monthly.amount > 0
       ? Math.round((1 - annual.amount / (monthly.amount * 12)) * 100)
       : 42;
+  // The free trial is only on the annual plan (Play Console offer on the yearly base plan).
+  const trialDays = plan === "annual" ? (annual?.trialDays ?? null) : null;
 
   const onSubscribe = async () => {
     setLoading(true);
@@ -133,8 +152,20 @@ export function PaywallDialog({
                 onSelect={() => setPlan("annual")}
                 title={t("paywall.plan_annual")}
                 price={t("paywall.per_year", { price: annual?.price ?? "34,99 €" })}
-                detail={annual?.perMonth ? t("paywall.annual_equiv", { price: annual.perMonth }) : undefined}
-                badge={savings > 0 ? t("paywall.save", { percent: savings }) : undefined}
+                detail={
+                  annual?.trialDays
+                    ? t("paywall.trial_detail", { days: annual.trialDays, price: annual.price })
+                    : annual?.perMonth
+                      ? t("paywall.annual_equiv", { price: annual.perMonth })
+                      : undefined
+                }
+                badge={
+                  annual?.trialDays
+                    ? t("paywall.trial_badge", { days: annual.trialDays })
+                    : savings > 0
+                      ? t("paywall.save", { percent: savings })
+                      : undefined
+                }
               />
               <PlanOption
                 selected={plan === "monthly"}
@@ -145,9 +176,12 @@ export function PaywallDialog({
             </div>
             <Button variant="accent" size="lg" className="w-full" disabled={loading || restoring} onClick={onSubscribe}>
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t("paywall.subscribe")}
+              {trialDays ? t("paywall.try_free", { days: trialDays }) : t("paywall.subscribe")}
             </Button>
-            <p className="text-center text-xs text-muted-foreground">{t("paywall.auto_renew")}</p>
+            <p className="text-center text-xs text-muted-foreground">
+              {trialDays ? `${t("paywall.trial_note")} ` : ""}
+              {t("paywall.auto_renew")}
+            </p>
             <Button variant="ghost" size="sm" className="w-full" disabled={loading || restoring} onClick={onRestore}>
               {restoring && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("paywall.restore")}
