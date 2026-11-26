@@ -30,6 +30,8 @@ const TripInput = z.object({
   children_count: z.number().int().min(1).max(12).optional(),
   food_preferences: z.string().optional(),
   accessibility: z.string().optional(),
+  // The client can show locked "preview" trips (see the Lovable server: trip-access.server.ts).
+  preview_ok: z.boolean().optional(),
 });
 
 const LANG_NAME = { en: "English", fr: "French", ar: "Arabic" } as const;

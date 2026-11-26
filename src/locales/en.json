@@ -424,5 +424,13 @@
     "button": "Try again",
     "busy": "Generating your itinerary again…",
     "failed": "Still not working. Please try again in a moment."
+  },
+  "premium": {
+    "banner": "Free preview: unlock your whole trip with Premium — 7 days free on the annual plan.",
+    "unlock": "Unlock",
+    "day_locked": "The full plan for this day is a Premium feature.",
+    "more_items": "+{{count}} more with Premium",
+    "gems_locked": "{{count}} hidden gems to discover with Premium",
+    "feature_locked": "Premium feature"
   }
 }

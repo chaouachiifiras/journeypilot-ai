@@ -10,6 +10,7 @@ import {
 import { VenuePhoto } from "@/components/media/VenuePhoto";
 import { KIND_FILTERS, type Recommendation, type RecommendationBadge } from "@/lib/places/ranking";
 import type { PlaceKind } from "@/lib/places/types";
+import { LockedPreviewCard } from "@/components/paywall/LockedPreviewCard";
 import { getRecommendations, toggleSavedPlace } from "@/lib/recommendations.functions";
 import { openDirections, openVenueOnGoogleMaps, venueMapsUrl } from "@/lib/maps";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,15 @@ import { cn } from "@/lib/utils";
 /** Curated by default: 6 top matches, expandable on demand. */
 const STEPS = [6, 12, 20, 32] as const;
 
-export function Recommendations({ tripId, kind }: { tripId: string; kind: PlaceKind }) {
+export function Recommendations({
+  tripId,
+  kind,
+  onRequestUnlock,
+}: {
+  tripId: string;
+  kind: PlaceKind;
+  onRequestUnlock?: () => void;
+}) {
   const { t } = useTranslation();
   const fetchRecs = useServerFn(getRecommendations);
   const toggleSave = useServerFn(toggleSavedPlace);
@@ -58,8 +67,12 @@ export function Recommendations({ tripId, kind }: { tripId: string; kind: PlaceK
   const visible = filter === "all" ? recs : recs.filter((r) => r.badges.includes(filter));
 
   // "View more" only appears when more real qualifying venues genuinely exist.
+  // Locked preview (free trip after the first one): the server returns only the first venue.
+  const lockInfo = data as { locked?: boolean; total?: number } | undefined;
+  const isLocked = !!lockInfo?.locked;
+  const hiddenCount = Math.max(0, (lockInfo?.total ?? data?.totalCandidates ?? recs.length) - 1);
   const nextStep = STEPS.find((s) => s > limit);
-  const canViewMore = !!data && !!nextStep && recs.length >= limit && data.totalCandidates > recs.length;
+  const canViewMore = !isLocked && !!data && !!nextStep && recs.length >= limit && data.totalCandidates > recs.length;
 
   return (
     <div className="space-y-5">
@@ -131,6 +144,14 @@ export function Recommendations({ tripId, kind }: { tripId: string; kind: PlaceK
             }
           />
         ))}
+        {isLocked && hiddenCount > 0 && (
+          <LockedPreviewCard
+            label={t("premium.more_items", { count: hiddenCount })}
+            actionLabel={t("premium.unlock")}
+            onUnlock={onRequestUnlock}
+            className="min-h-64"
+          />
+        )}
       </div>
 
       {canViewMore && (

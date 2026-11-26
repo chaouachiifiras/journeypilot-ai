@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { useAnonSession } from "@/lib/anon-session";
 import { getTrip, listTrips } from "@/lib/trips.functions";
-import { ArrowUpRight, CalendarDays, Compass, Loader2, Plane, Plus, Sparkles, Wallet } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Compass, Loader2, Lock, Plane, Plus, Sparkles, Wallet } from "lucide-react";
 import mountains from "@/assets/scene-mountains.jpg";
 import { cn } from "@/lib/utils";
 import { isNative, offlineTrips } from "@/lib/native-trip";
@@ -154,6 +154,10 @@ function Profile() {
                       <span className="badge badge-warning">
                         {tr.status === "pending" && <Loader2 className="animate-spin" />}
                         {tr.status}
+                      </span>
+                    ) : (tr as { locked?: boolean }).locked ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-copper">
+                        <Lock className="h-3.5 w-3.5" /> {t("premium.unlock")}
                       </span>
                     ) : (
                       <span className="font-semibold text-primary">{t("ui.profile.open")}</span>

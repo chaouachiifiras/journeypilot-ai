@@ -424,5 +424,13 @@
     "button": "Réessayer",
     "busy": "Nouvelle génération de votre programme…",
     "failed": "Ça ne marche toujours pas. Réessayez dans un instant."
+  },
+  "premium": {
+    "banner": "Aperçu gratuit : débloque tout ton voyage avec Premium — 7 jours gratuits sur l'abonnement annuel.",
+    "unlock": "Débloquer",
+    "day_locked": "Le programme complet de ce jour est réservé à Premium.",
+    "more_items": "+{{count}} autres avec Premium",
+    "gems_locked": "{{count}} pépites cachées à découvrir avec Premium",
+    "feature_locked": "Fonction réservée à Premium"
   }
 }

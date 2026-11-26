@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,8 +9,10 @@ import {
   Compass, Wallet, Bus, CloudSun, ShieldCheck, Clock, Gem, ExternalLink,
   Sunrise, Sunset, Moon, Sun, Utensils, X, CalendarDays, Footprints, Lightbulb,
   Navigation, Sparkles, Star, PiggyBank, LifeBuoy, TrendingUp, CircleDollarSign, Map as MapIcon,
-  Heart, Timer, Route as RouteIcon, AlertCircle, Share2, CalendarPlus, WifiOff, Loader2, RotateCw,
+  Heart, Timer, Route as RouteIcon, AlertCircle, Share2, CalendarPlus, WifiOff, Loader2, RotateCw, Lock,
 } from "lucide-react";
+import { PaywallDialog } from "@/components/paywall/PaywallDialog";
+import { LockedPreviewCard } from "@/components/paywall/LockedPreviewCard";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -33,6 +35,10 @@ import { markImageBroken, useBrokenImages } from "@/lib/broken-images";
 import { openDirections, openMapSearch, googleSearchUrl, googleDirectionsUrl } from "@/lib/maps";
 
 export const Route = createFileRoute("/trip/$id")({
+  // ?paywall=1 is set by the planner when the new trip is a free preview (see PREVIEW below).
+  validateSearch: (search: Record<string, unknown>): { paywall?: string } => ({
+    ...(search["paywall"] !== undefined ? { paywall: String(search["paywall"]) } : {}),
+  }),
   component: TripView,
 });
 
@@ -48,7 +54,7 @@ type Plan = {
   summary?: string;
   best_time?: string;
   itinerary?: Array<{
-    day: number; title: string; tip?: string;
+    day: number; title: string; tip?: string; locked?: boolean;
     morning?: Slot | string; lunch?: Slot | string; afternoon?: Slot | string;
     sunset?: Slot | string; dinner?: Slot | string; night?: Slot | string; evening?: Slot | string;
   }>;
@@ -63,6 +69,10 @@ type Plan = {
   budget_breakdown?: {
     stay?: number; food?: number; transport?: number; activities?: number; other?: number;
     total?: number; currency?: string; emergency_reserve?: number; daily?: number; savings_tips?: string[];
+  };
+  /** Original list sizes, sent by the server when the trip is a locked preview. */
+  locked_counts?: {
+    days?: number; hotels?: number; restaurants?: number; activities?: number; photo_spots?: number; hidden_gems?: number;
   };
 };
 
@@ -143,6 +153,10 @@ function TripView() {
     }
   };
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("itinerary");
+  const { paywall } = Route.useSearch();
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const autoOpenedPaywallRef = useRef(false);
+  const lockedRef = useRef(false);
 
   // Swipe left/right to move between tabs. Ignored when the gesture starts inside a
   // nested horizontally-scrollable strip (e.g. the photo-mode filter chips) — see
@@ -174,7 +188,10 @@ function TripView() {
   const goToRelativeTab = (delta: 1 | -1) => {
     const idx = TAB_KEYS.indexOf(tab);
     const next = idx + delta;
-    if (next >= 0 && next < TAB_KEYS.length) selectTab(TAB_KEYS[next]!);
+    if (next < 0 || next >= TAB_KEYS.length) return;
+    const nextKey = TAB_KEYS[next]!;
+    if (lockedRef.current && nextKey === "map") setPaywallOpen(true);
+    else selectTab(nextKey);
   };
 
   const onContentTouchStart = (e: React.TouchEvent) => {
@@ -253,6 +270,25 @@ function TripView() {
   const isBroken = useBrokenImages();
   const cover = places.map((p) => photos?.[p.name]).find((p) => p?.url && !isBroken(p.url)) ?? null;
 
+  // PREVIEW: free trips after the first one are "preview" trips. The server withholds the
+  // premium content (days 3+, extra places, hidden gems) and marks the trip `locked`.
+  const isLocked = Boolean((data as { locked?: boolean } | null | undefined)?.locked);
+  lockedRef.current = isLocked;
+
+  useEffect(() => {
+    if (paywall === "1" && isLocked && !autoOpenedPaywallRef.current) {
+      autoOpenedPaywallRef.current = true;
+      setPaywallOpen(true);
+    }
+  }, [paywall, isLocked]);
+
+  const handleSubscribed = () => {
+    setPaywallOpen(false);
+    for (const key of [["trip", id], ["trip-skeleton", id], ["recommendations", id], ["activities", id], ["photo-spots", id], ["trips"]]) {
+      void queryClient.invalidateQueries({ queryKey: key });
+    }
+  };
+
   if (ready && isAnonymous && !cachedTrip) {
     return (
       <div className="min-h-screen pb-tabbar">
@@ -274,6 +310,7 @@ function TripView() {
   const trip = data as {
     id: string; city: string; country: string; days: number; budget: number;
     currency: string; travel_style: string; status: string; plan: Plan | null;
+    access?: string; locked?: boolean;
   };
 
   if (trip.status === "pending" || retrying) {
@@ -309,6 +346,8 @@ function TripView() {
 
   const plan = trip.plan;
   const tagline = skeleton?.tagline || plan.summary;
+  const locked = isLocked;
+  const openPaywall = () => setPaywallOpen(true);
 
   return (
     <div className="min-h-screen pb-tabbar">
@@ -373,17 +412,34 @@ function TripView() {
         </div>
       )}
 
+      {locked && (
+        <div className="border-b border-border bg-copper-soft">
+          <div className="container-page flex max-w-5xl flex-wrap items-center justify-between gap-3 py-3">
+            <div className="flex items-center gap-2.5 text-sm font-medium text-foreground">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-copper shadow-soft">
+                <Lock className="h-4 w-4" />
+              </span>
+              <span>{t("premium.banner")}</span>
+            </div>
+            <button type="button" onClick={openPaywall} className="btn btn-primary btn-sm shrink-0">
+              {t("premium.unlock")}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ---------------- Sticky section tabs ---------------- */}
       <div className="sticky top-[calc(4rem+var(--inset-top))] z-30 border-b border-border bg-background">
         <div ref={tabsRef} data-swipe-ignore className="container-page max-w-5xl overflow-x-auto scrollbar-none">
           <div className="inline-flex min-w-max gap-2 py-3">
             {TABS.map((tb) => {
               const active = tab === tb.key;
+              const tabLocked = locked && tb.key === "map";
               return (
                 <button
                   key={tb.key}
                   data-tab={tb.key}
-                  onClick={() => selectTab(tb.key)}
+                  onClick={() => (tabLocked ? openPaywall() : selectTab(tb.key))}
                   className={cn(
                     "relative inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold whitespace-nowrap transition-colors active:scale-95",
                     active
@@ -400,6 +456,7 @@ function TripView() {
                   )}
                   <tb.icon className="relative h-4 w-4" />
                   <span className="relative">{t(`trip.${tb.key}`)}</span>
+                  {tabLocked && <Lock className="relative h-3.5 w-3.5 text-copper" />}
                 </button>
               );
             })}
@@ -442,7 +499,16 @@ function TripView() {
             </div>
           )}
 
-          {tab === "map" && <MapTab plan={plan} />}
+          {tab === "map" && (
+            locked ? (
+              <LockedPreviewCard
+                label={t("premium.feature_locked")}
+                actionLabel={t("premium.unlock")}
+                onUnlock={openPaywall}
+                className="min-h-64"
+              />
+            ) : <MapTab plan={plan} />
+          )}
 
           {tab === "itinerary" && (
             <ItineraryTab
@@ -450,16 +516,25 @@ function TripView() {
               currency={trip.currency}
               dayMeta={dayMeta}
               photos={photos}
+              onRequestUnlock={openPaywall}
             />
           )}
 
-          {tab === "hotels" && <Recommendations tripId={trip.id} kind="hotel" />}
-          {tab === "restaurants" && <Recommendations tripId={trip.id} kind="restaurant" />}
-          {tab === "activities" && <Activities tripId={trip.id} currency={trip.currency} />}
+          {tab === "hotels" && <Recommendations tripId={trip.id} kind="hotel" onRequestUnlock={openPaywall} />}
+          {tab === "restaurants" && <Recommendations tripId={trip.id} kind="restaurant" onRequestUnlock={openPaywall} />}
+          {tab === "activities" && <Activities tripId={trip.id} currency={trip.currency} onRequestUnlock={openPaywall} />}
           {tab === "photo" && (
-            <PhotoTab spots={plan.photo_spots ?? []} tripId={trip.id} />
+            <PhotoTab spots={plan.photo_spots ?? []} tripId={trip.id} onRequestUnlock={openPaywall} />
           )}
-          {tab === "gems" && (
+          {tab === "gems" && locked && (
+            <LockedPreviewCard
+              label={t("premium.gems_locked", { count: plan.locked_counts?.hidden_gems ?? 0 })}
+              actionLabel={t("premium.unlock")}
+              onUnlock={openPaywall}
+              className="min-h-64"
+            />
+          )}
+          {tab === "gems" && !locked && (
             <div className="grid gap-4 md:grid-cols-2 md:gap-5">
               {(plan.hidden_gems ?? []).map((g, i) => (
                 <GemCard key={i} g={g} city={trip.city} index={i} />
@@ -477,6 +552,7 @@ function TripView() {
           {tab === "safety" && <TipList items={plan.safety} icon={ShieldCheck} title={t("trip.safety")} />}
         </motion.div>
       </div>
+      <PaywallDialog open={paywallOpen} onOpenChange={setPaywallOpen} onSubscribed={handleSubscribed} />
     </div>
   );
 }
@@ -705,7 +781,15 @@ function DirectionsBtn({ lat, lng, label }: { lat?: number; lng?: number; label?
 
 const SPOT_STEPS = [8, 12, 20, 30, 40];
 
-function PhotoTab({ spots, tripId }: { spots: PhotoSpot[]; tripId: string }) {
+function PhotoTab({
+  spots,
+  tripId,
+  onRequestUnlock,
+}: {
+  spots: PhotoSpot[];
+  tripId: string;
+  onRequestUnlock?: () => void;
+}) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<(typeof PHOTO_MODES)[number]>("all");
   const [limit, setLimit] = useState(SPOT_STEPS[0]!);
@@ -720,6 +804,8 @@ function PhotoTab({ spots, tripId }: { spots: PhotoSpot[]; tripId: string }) {
 
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
+  const isLocked = !!(data as { locked?: boolean } | undefined)?.locked;
+  const hiddenCount = Math.max(0, total - 1);
   const planByName = useMemo(() => {
     const m = new Map<string, PhotoSpot>();
     for (const s of spots) m.set(s.name.toLowerCase(), s);
@@ -735,7 +821,7 @@ function PhotoTab({ spots, tripId }: { spots: PhotoSpot[]; tripId: string }) {
   );
 
   const nextStep = SPOT_STEPS.find((s) => s > limit && s <= Math.max(total, SPOT_STEPS[0]!));
-  const canLoadMore = !!nextStep && total > items.length;
+  const canLoadMore = !isLocked && !!nextStep && total > items.length;
 
   return (
     <div>
@@ -829,6 +915,14 @@ function PhotoTab({ spots, tripId }: { spots: PhotoSpot[]; tripId: string }) {
             </motion.article>
           );
         })}
+        {!isLoading && isLocked && hiddenCount > 0 && (
+          <LockedPreviewCard
+            label={t("premium.more_items", { count: hiddenCount })}
+            actionLabel={t("premium.unlock")}
+            onUnlock={onRequestUnlock}
+            className="min-h-64"
+          />
+        )}
         {!isLoading && filtered.length === 0 && (
           <EmptyState icon={Camera} title={t("trip.no_spots_match")} className="md:col-span-2" />
         )}
@@ -937,11 +1031,13 @@ function ItineraryTab({
   currency,
   dayMeta,
   photos,
+  onRequestUnlock,
 }: {
   plan: Plan;
   currency: string;
   dayMeta: (n: number) => { day_number?: number; theme_title?: string; tip?: string } | undefined;
   photos?: Record<string, PlacePhotoLite>;
+  onRequestUnlock?: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -971,7 +1067,11 @@ function ItineraryTab({
               <div className="min-w-0 pb-0.5">
                 <h2 className="text-[1.45rem] leading-tight md:text-3xl">{dayMeta(d.day)?.theme_title || d.title}</h2>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted-foreground">
-                  <span className="inline-flex items-center gap-1"><RouteIcon className="h-3.5 w-3.5" /> {t("ui.trip.stops", { count: slots.length })}</span>
+                  {d.locked ? (
+                    <span className="inline-flex items-center gap-1 text-copper"><Lock className="h-3.5 w-3.5" /> Premium</span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1"><RouteIcon className="h-3.5 w-3.5" /> {t("ui.trip.stops", { count: slots.length })}</span>
+                  )}
                   {dayCost > 0 && (
                     <span className="inline-flex items-center gap-1 text-copper">
                       <Wallet className="h-3.5 w-3.5" /> ≈ <span className="tabular">{dayCost}</span> {currency}
@@ -981,8 +1081,19 @@ function ItineraryTab({
               </div>
             </div>
 
+            {d.locked && (
+              <div className="mt-6 ps-12 md:ps-14">
+                <LockedPreviewCard
+                  label={t("premium.day_locked")}
+                  actionLabel={t("premium.unlock")}
+                  onUnlock={onRequestUnlock}
+                  className="min-h-40"
+                />
+              </div>
+            )}
+
             {/* Timeline */}
-            <div className="relative mt-6 space-y-4 ps-12 md:ps-14">
+            <div className={cn("relative mt-6 space-y-4 ps-12 md:ps-14", d.locked && "hidden")}>
               <span className="absolute bottom-6 start-[19px] top-4 w-0.5 rounded-full bg-border md:start-[23px]" aria-hidden />
               {slots.map(({ slot, s }) => {
                 const photo = s.name ? (photos?.[s.name] ?? null) : null;

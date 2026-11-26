@@ -7,6 +7,7 @@ import {
   Loader2, Info, Heart, Share2, CalendarPlus, MapPin, Star, Clock,
   Navigation, Check, X, ExternalLink, Globe, Sparkles, ChevronDown, SearchX, Sun,
 } from "lucide-react";
+import { LockedPreviewCard } from "@/components/paywall/LockedPreviewCard";
 import { SpotPhotoImage } from "@/components/media/SpotPhotoImage";
 import { type ActivityBadge, type ActivityCategory } from "@/lib/places/activity-ranking";
 import {
@@ -20,7 +21,15 @@ import { cn } from "@/lib/utils";
 const STEPS = [8, 12, 20, 30, 40] as const;
 const SLOT_OPTIONS = ["morning", "lunch", "afternoon", "sunset", "dinner", "night"] as const;
 
-export function Activities({ tripId, currency }: { tripId: string; currency?: string }) {
+export function Activities({
+  tripId,
+  currency,
+  onRequestUnlock,
+}: {
+  tripId: string;
+  currency?: string;
+  onRequestUnlock?: () => void;
+}) {
   const { t } = useTranslation();
   const fetchActivities = useServerFn(getActivities);
   const toggleSave = useServerFn(toggleSavedActivity);
@@ -60,8 +69,11 @@ export function Activities({ tripId, currency }: { tripId: string; currency?: st
     onSuccess: () => qc.invalidateQueries({ queryKey: ["activities", tripId] }),
   });
 
+  // Locked preview (free trip after the first one): the server returns only the first activity.
+  const isLocked = !!(data as { locked?: boolean } | undefined)?.locked;
+  const hiddenCount = Math.max(0, (data?.total ?? items.length) - 1);
   const nextStep = STEPS.find((s) => s > limit);
-  const canViewMore = !!nextStep && !!data && data.total > items.length;
+  const canViewMore = !isLocked && !!nextStep && !!data && data.total > items.length;
 
   return (
     <div className="space-y-5">
@@ -123,8 +135,17 @@ export function Activities({ tripId, currency }: { tripId: string; currency?: st
             saved={savedIds.has(a.placeId)}
             added={addedIds.has(a.placeId)}
             onSave={() => save.mutate(a)}
+            onRequestUnlock={onRequestUnlock}
           />
         ))}
+        {isLocked && hiddenCount > 0 && (
+          <LockedPreviewCard
+            label={t("premium.more_items", { count: hiddenCount })}
+            actionLabel={t("premium.unlock")}
+            onUnlock={onRequestUnlock}
+            className="min-h-64"
+          />
+        )}
       </div>
 
       {canViewMore && (
@@ -174,7 +195,7 @@ function formatDuration(min?: number) {
 }
 
 function ActivityCard({
-  a, index, tripId, currency, saved, added, onSave,
+  a, index, tripId, currency, saved, added, onSave, onRequestUnlock,
 }: {
   a: ActivityItem;
   index: number;
@@ -183,7 +204,11 @@ function ActivityCard({
   saved: boolean;
   added: boolean;
   onSave: () => void;
+  onRequestUnlock?: () => void;
 }) {
+  const onPremiumError = (err: unknown) => {
+    if (err instanceof Error && err.message.startsWith("PREMIUM_REQUIRED")) onRequestUnlock?.();
+  };
   const { t } = useTranslation();
   const qc = useQueryClient();
   const suggest = useServerFn(suggestItinerarySlot);
@@ -208,6 +233,7 @@ function ActivityCard({
         data: { trip_id: tripId, lat: a.lat, lng: a.lng, best_time: a.bestTime, typical_minutes: a.typicalMinutes },
       }),
     onSuccess: (s) => setPlanner({ day: s.day, timeSlot: s.timeSlot, dayTitle: s.dayTitle, distanceKm: s.distanceKm, days: s.days }),
+    onError: onPremiumError,
   });
 
   const confirmAdd = useMutation({
@@ -230,6 +256,7 @@ function ActivityCard({
       setPlanner(null);
       qc.invalidateQueries({ queryKey: ["activities", tripId] });
     },
+    onError: onPremiumError,
   });
 
   const share = async () => {

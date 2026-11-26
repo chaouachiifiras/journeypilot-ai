@@ -401,5 +401,13 @@
     "button": "Erneut versuchen",
     "busy": "Dein Reiseplan wird neu erstellt…",
     "failed": "Es klappt noch nicht. Bitte versuche es gleich noch einmal."
+  },
+  "premium": {
+    "banner": "Kostenlose Vorschau: Schalte deine gesamte Reise mit Premium frei — 7 Tage kostenlos im Jahresabo.",
+    "unlock": "Freischalten",
+    "day_locked": "Der vollständige Plan für diesen Tag ist eine Premium-Funktion.",
+    "more_items": "+{{count}} weitere mit Premium",
+    "gems_locked": "{{count}} Geheimtipps zum Entdecken mit Premium",
+    "feature_locked": "Premium-Funktion"
   }
 }

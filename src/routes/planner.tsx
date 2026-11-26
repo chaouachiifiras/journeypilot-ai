@@ -176,13 +176,19 @@ function Planner() {
     setPhase(0);
     let tripId: string | null = null;
     try {
-      const skeleton = await createSkeleton({ data: payload });
+      // preview_ok: past the free trip, the server creates a locked preview instead of refusing.
+      const previewPayload = { ...payload, preview_ok: true };
+      const skeleton = (await createSkeleton({ data: previewPayload })) as { id: string; preview?: boolean };
       tripId = skeleton.id;
       setPhase(1);
-      await createPlan({ data: { ...payload, id: skeleton.id } });
-      logEvent("trip_generated", { country: payload.country, days: payload.days });
+      await createPlan({ data: { ...previewPayload, id: skeleton.id } });
+      logEvent("trip_generated", { country: payload.country, days: payload.days, preview: skeleton.preview ? 1 : 0 });
       setPhase(2);
-      navigate({ to: "/trip/$id", params: { id: skeleton.id } });
+      navigate({
+        to: "/trip/$id",
+        params: { id: skeleton.id },
+        ...(skeleton.preview ? { search: { paywall: "1" } } : {}),
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       if (message.startsWith("PAYWALL_REQUIRED")) {

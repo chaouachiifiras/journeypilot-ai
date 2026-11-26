@@ -401,5 +401,13 @@
     "button": "Opnieuw proberen",
     "busy": "Je reisplan wordt opnieuw gemaakt…",
     "failed": "Het lukt nog niet. Probeer het zo meteen opnieuw."
+  },
+  "premium": {
+    "banner": "Gratis voorvertoning: ontgrendel je hele reis met Premium — 7 dagen gratis bij het jaarabonnement.",
+    "unlock": "Ontgrendelen",
+    "day_locked": "Het volledige programma voor deze dag is een Premium-functie.",
+    "more_items": "+{{count}} meer met Premium",
+    "gems_locked": "{{count}} verborgen parels om te ontdekken met Premium",
+    "feature_locked": "Premium-functie"
   }
 }

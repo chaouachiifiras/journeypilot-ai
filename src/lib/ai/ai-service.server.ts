@@ -142,9 +142,7 @@ export async function runText(
       const instructions = (options.messages ?? [])
         .filter((m) => m.role === "system")
         .map((m) => m.content)
-        .join("
-
-");
+        .join("\n\n");
       const messages = (options.messages ?? []).filter((m) => m.role !== "system");
       return generateText({
         model,
@@ -195,9 +193,7 @@ export async function runObject<T>(
       const instructions = (options.messages ?? [])
         .filter((m) => m.role === "system")
         .map((m) => m.content)
-        .join("
-
-");
+        .join("\n\n");
       const messages = (options.messages ?? []).filter((m) => m.role !== "system");
       return generateObject({
         model,
