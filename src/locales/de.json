@@ -409,5 +409,18 @@
     "more_items": "+{{count}} weitere mit Premium",
     "gems_locked": "{{count}} Geheimtipps zum Entdecken mit Premium",
     "feature_locked": "Premium-Funktion"
+  },
+  "update": {
+    "title": "Neue Version verfügbar",
+    "body": "Ein JourneyPilot-Update mit Verbesserungen und Fehlerbehebungen ist verfügbar. Es dauert nur wenige Sekunden.",
+    "now": "Jetzt aktualisieren",
+    "later": "Später"
+  },
+  "featured": {
+    "title": "Beliebte Reisen",
+    "subtitle": "Lass dich inspirieren: fertige Reisen, die du kostenlos öffnen kannst.",
+    "cta_own": "Meine eigene Reise planen",
+    "adapt": "Diese Reise an mich anpassen",
+    "preparing": "Die Reise wird vorbereitet…"
   }
 }

@@ -96,13 +96,14 @@ export function AppHeader({ overlay = false }: { overlay?: boolean }) {
           >
             <span
               className={cn(
-                "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:rotate-6",
-                onImage ? "bg-[rgba(255,255,255,0.92)]" : "bg-card shadow-xs ring-1 ring-border",
+                "flex shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:rotate-6",
+                // Bigger mark on the home page (transparent header over the hero image).
+                onImage ? "h-12 w-12 rounded-2xl bg-[rgba(255,255,255,0.92)]" : "h-9 w-9 bg-card shadow-xs ring-1 ring-border",
               )}
             >
-              <img src={logo} alt="" className="h-6 w-6" />
+              <img src={logo} alt="" className={onImage ? "h-9 w-9" : "h-6 w-6"} />
             </span>
-            <span className={cn("truncate font-display text-[1.15rem] tracking-tight", onImage ? "text-white" : "text-foreground")}>
+            <span className={cn("truncate font-display tracking-tight", onImage ? "text-[1.4rem] text-white" : "text-[1.15rem] text-foreground")}>
               {t("brand")}
             </span>
           </Link>

@@ -409,5 +409,18 @@
     "more_items": "+{{count}} meer met Premium",
     "gems_locked": "{{count}} verborgen parels om te ontdekken met Premium",
     "feature_locked": "Premium-functie"
+  },
+  "update": {
+    "title": "Nieuwe versie beschikbaar",
+    "body": "Er is een JourneyPilot-update met verbeteringen en oplossingen. Het duurt maar een paar seconden.",
+    "now": "Nu bijwerken",
+    "later": "Later"
+  },
+  "featured": {
+    "title": "Populaire reizen",
+    "subtitle": "Laat je inspireren: kant-en-klare reizen, gratis te bekijken.",
+    "cta_own": "Plan mijn eigen reis",
+    "adapt": "Pas deze reis aan mij aan",
+    "preparing": "De reis wordt voorbereid…"
   }
 }

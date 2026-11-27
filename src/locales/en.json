@@ -432,5 +432,18 @@
     "more_items": "+{{count}} more with Premium",
     "gems_locked": "{{count}} hidden gems to discover with Premium",
     "feature_locked": "Premium feature"
+  },
+  "update": {
+    "title": "New version available",
+    "body": "A JourneyPilot update is available with improvements and fixes. It only takes a few seconds.",
+    "now": "Update now",
+    "later": "Later"
+  },
+  "featured": {
+    "title": "Trending trips",
+    "subtitle": "Get inspired: ready-made trips, free to open.",
+    "cta_own": "Plan my own trip",
+    "adapt": "Make this trip mine",
+    "preparing": "Preparing the trip…"
   }
 }

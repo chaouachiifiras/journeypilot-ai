@@ -16,6 +16,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatIndexRouteImport } from './routes/chat.index'
 import { Route as TripIdRouteImport } from './routes/trip.$id'
+import { Route as FeaturedSlugRouteImport } from './routes/featured.$slug'
 import { Route as ChatThreadIdRouteImport } from './routes/chat.$threadId'
 
 const ProfileRoute = ProfileRouteImport.update({
@@ -53,6 +54,11 @@ const TripIdRoute = TripIdRouteImport.update({
   path: '/trip/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeaturedSlugRoute = FeaturedSlugRouteImport.update({
+  id: '/featured/$slug',
+  path: '/featured/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChatThreadIdRoute = ChatThreadIdRouteImport.update({
   id: '/chat/$threadId',
   path: '/chat/$threadId',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
+  '/featured/$slug': typeof FeaturedSlugRoute
   '/trip/$id': typeof TripIdRoute
   '/chat/': typeof ChatIndexRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
+  '/featured/$slug': typeof FeaturedSlugRoute
   '/trip/$id': typeof TripIdRoute
   '/chat': typeof ChatIndexRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
+  '/featured/$slug': typeof FeaturedSlugRoute
   '/trip/$id': typeof TripIdRoute
   '/chat/': typeof ChatIndexRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/chat/$threadId'
+    | '/featured/$slug'
     | '/trip/$id'
     | '/chat/'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/chat/$threadId'
+    | '/featured/$slug'
     | '/trip/$id'
     | '/chat'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/chat/$threadId'
+    | '/featured/$slug'
     | '/trip/$id'
     | '/chat/'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ChatThreadIdRoute: typeof ChatThreadIdRoute
+  FeaturedSlugRoute: typeof FeaturedSlugRoute
   TripIdRoute: typeof TripIdRoute
   ChatIndexRoute: typeof ChatIndexRoute
 }
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TripIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/featured/$slug': {
+      id: '/featured/$slug'
+      path: '/featured/$slug'
+      fullPath: '/featured/$slug'
+      preLoaderRoute: typeof FeaturedSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chat/$threadId': {
       id: '/chat/$threadId'
       path: '/chat/$threadId'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ChatThreadIdRoute: ChatThreadIdRoute,
+  FeaturedSlugRoute: FeaturedSlugRoute,
   TripIdRoute: TripIdRoute,
   ChatIndexRoute: ChatIndexRoute,
 }

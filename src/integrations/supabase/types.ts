@@ -158,6 +158,63 @@ export type Database = {
         }
         Relationships: []
       }
+      featured_trips: {
+        Row: {
+          budget: number
+          city: string
+          country: string
+          country_code: string
+          created_at: string | null
+          currency: string
+          days: number
+          id: string
+          interests: string[]
+          language: string
+          plan: Json | null
+          slug: string
+          sort_order: number
+          status: string
+          travel_style: string
+          updated_at: string | null
+        }
+        Insert: {
+          budget: number
+          city: string
+          country: string
+          country_code: string
+          created_at?: string | null
+          currency: string
+          days: number
+          id?: string
+          interests?: string[]
+          language: string
+          plan?: Json | null
+          slug: string
+          sort_order?: number
+          status?: string
+          travel_style: string
+          updated_at?: string | null
+        }
+        Update: {
+          budget?: number
+          city?: string
+          country?: string
+          country_code?: string
+          created_at?: string | null
+          currency?: string
+          days?: number
+          id?: string
+          interests?: string[]
+          language?: string
+          plan?: Json | null
+          slug?: string
+          sort_order?: number
+          status?: string
+          travel_style?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       generated_itineraries: {
         Row: {
           content: Json
@@ -288,6 +345,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      place_photos: {
+        Row: {
+          city: string | null
+          credit: string | null
+          credit_url: string | null
+          height: number | null
+          place_key: string
+          place_name: string
+          resolved_at: string
+          source: string | null
+          url: string | null
+          width: number | null
+        }
+        Insert: {
+          city?: string | null
+          credit?: string | null
+          credit_url?: string | null
+          height?: number | null
+          place_key: string
+          place_name: string
+          resolved_at?: string
+          source?: string | null
+          url?: string | null
+          width?: number | null
+        }
+        Update: {
+          city?: string | null
+          credit?: string | null
+          credit_url?: string | null
+          height?: number | null
+          place_key?: string
+          place_name?: string
+          resolved_at?: string
+          source?: string | null
+          url?: string | null
+          width?: number | null
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -515,6 +611,7 @@ export type Database = {
       }
       trips: {
         Row: {
+          access: string
           accessibility_needs: string | null
           activity_intensity: string | null
           budget: number
@@ -524,6 +621,7 @@ export type Database = {
           created_at: string
           currency: string
           days: number
+          error_message: string | null
           food_preferences: string | null
           has_children: boolean
           id: string
@@ -537,6 +635,7 @@ export type Database = {
           walking_preference: string | null
         }
         Insert: {
+          access?: string
           accessibility_needs?: string | null
           activity_intensity?: string | null
           budget: number
@@ -546,6 +645,7 @@ export type Database = {
           created_at?: string
           currency?: string
           days: number
+          error_message?: string | null
           food_preferences?: string | null
           has_children?: boolean
           id?: string
@@ -559,6 +659,7 @@ export type Database = {
           walking_preference?: string | null
         }
         Update: {
+          access?: string
           accessibility_needs?: string | null
           activity_intensity?: string | null
           budget?: number
@@ -568,6 +669,7 @@ export type Database = {
           created_at?: string
           currency?: string
           days?: number
+          error_message?: string | null
           food_preferences?: string | null
           has_children?: boolean
           id?: string

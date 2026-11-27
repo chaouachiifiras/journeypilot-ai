@@ -25,6 +25,12 @@ import { cityExamplesFor } from "@/lib/city-examples";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/planner")({
+  // Prefill from a trending sample trip ("Make this trip mine"), see /featured/$slug.
+  validateSearch: (search: Record<string, unknown>): { country?: string; country_code?: string; city?: string } => ({
+    ...(typeof search["country"] === "string" ? { country: search["country"] } : {}),
+    ...(typeof search["country_code"] === "string" ? { country_code: search["country_code"] } : {}),
+    ...(typeof search["city"] === "string" ? { city: search["city"] } : {}),
+  }),
   component: Planner,
 });
 
@@ -85,11 +91,18 @@ function Planner() {
   const createPlan = useServerFn(generateTripPlan);
   const fetchCities = useServerFn(searchCities);
 
-  const [country, setCountry] = useState("");
-  const [countryCode, setCountryCode] = useState<string | null>(null);
-  const [countrySelected, setCountrySelected] = useState(false);
-  const [city, setCity] = useState("");
-  const [citySelected, setCitySelected] = useState(false);
+  const prefill = Route.useSearch();
+  const [country, setCountry] = useState(prefill.country ?? "");
+  const [countryCode, setCountryCode] = useState<string | null>(prefill.country_code ?? null);
+  const [countrySelected, setCountrySelected] = useState(Boolean(prefill.country));
+  const [city, setCity] = useState(prefill.city ?? "");
+  const [citySelected, setCitySelected] = useState(Boolean(prefill.city));
+
+  useEffect(() => {
+    if (prefill.country) { setCountry(prefill.country); setCountrySelected(true); }
+    if (prefill.country_code) setCountryCode(prefill.country_code);
+    if (prefill.city) { setCity(prefill.city); setCitySelected(true); }
+  }, [prefill.country, prefill.country_code, prefill.city]);
   const [days, setDays] = useState(5);
   const [budget, setBudget] = useState(1500);
   const [currency, setCurrency] = useState("USD");

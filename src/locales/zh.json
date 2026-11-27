@@ -404,5 +404,18 @@
     "more_items": "升级 Premium 查看其余 {{count}} 项",
     "gems_locked": "升级 Premium 探索 {{count}} 处隐藏宝藏",
     "feature_locked": "Premium 专属功能"
+  },
+  "update": {
+    "title": "有新版本可用",
+    "body": "JourneyPilot 有新的更新，包含改进和修复，只需几秒钟。",
+    "now": "立即更新",
+    "later": "稍后"
+  },
+  "featured": {
+    "title": "热门行程",
+    "subtitle": "寻找灵感：免费查看已经规划好的行程。",
+    "cta_own": "规划我的专属行程",
+    "adapt": "将此行程定制为我的旅行",
+    "preparing": "正在准备行程…"
   }
 }

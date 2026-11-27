@@ -1,5 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,8 +10,7 @@ import hero from "@/assets/hero-journey.jpg";
 import mountains from "@/assets/scene-mountains.jpg";
 import riad from "@/assets/scene-riad.jpg";
 import kyoto from "@/assets/scene-kyoto.jpg";
-import { useAnonSession } from "@/lib/anon-session";
-import { takeFirstLaunch } from "@/lib/first-launch";
+import { TrendingTrips } from "@/components/featured/TrendingTrips";
 
 export const Route = createFileRoute("/")({
   component: Welcome,
@@ -29,14 +27,8 @@ const reveal = {
 
 function Welcome() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { ready, isAnonymous } = useAnonSession();
-
-  // New mobile users (not signed in) land on the planner on first launch.
-  useEffect(() => {
-    if (!ready || !isAnonymous) return;
-    if (takeFirstLaunch()) navigate({ to: "/planner", replace: true });
-  }, [ready, isAnonymous, navigate]);
+  // Android 2.1–2.3 sent new users straight to the planner on first launch; since 2.4 they
+  // land here, on the trending sample trips (readable without an account) and the planner CTA.
 
   const facts = [
     { icon: BadgeCheck, key: "real_places" },
@@ -62,7 +54,8 @@ function Welcome() {
       <AppHeader overlay />
 
       {/* ---------------- Hero ---------------- */}
-      <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-ink md:min-h-[92vh] md:items-center">
+      {/* Shorter than the screen on mobile so the trending trips peek in below it. */}
+      <section className="relative isolate flex min-h-[82svh] items-end overflow-hidden bg-ink md:min-h-[92vh] md:items-center">
         <img
           src={hero}
           alt=""
@@ -74,7 +67,7 @@ function Welcome() {
         <div className="scrim absolute inset-0 -z-10" />
         <div className="absolute inset-y-0 start-0 -z-10 hidden w-2/3 bg-gradient-to-r from-[rgba(8,20,18,0.7)] to-transparent md:block rtl:bg-gradient-to-l" />
 
-        <div className="container-page grid w-full items-center gap-10 pb-[calc(var(--tabbar-h)+var(--inset-bottom)+6rem)] pt-[calc(5rem+env(safe-area-inset-top))] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-28">
+        <div className="container-page grid w-full items-center gap-10 pb-24 pt-[calc(5rem+env(safe-area-inset-top))] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-28">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -137,6 +130,9 @@ function Welcome() {
           </motion.div>
         </div>
       </section>
+
+      {/* ---------------- Trending sample trips (open without an account) ---------------- */}
+      <TrendingTrips />
 
       {/* ---------------- How it works ---------------- */}
       <section id="how" className="container-page scroll-mt-20 py-20 md:py-28">

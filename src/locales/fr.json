@@ -432,5 +432,18 @@
     "more_items": "+{{count}} autres avec Premium",
     "gems_locked": "{{count}} pépites cachées à découvrir avec Premium",
     "feature_locked": "Fonction réservée à Premium"
+  },
+  "update": {
+    "title": "Nouvelle version disponible",
+    "body": "Une mise à jour de JourneyPilot est disponible, avec des améliorations et des corrections. Elle ne prend que quelques secondes.",
+    "now": "Mettre à jour",
+    "later": "Plus tard"
+  },
+  "featured": {
+    "title": "Voyages tendance",
+    "subtitle": "Inspire-toi : des voyages déjà prêts, à ouvrir gratuitement.",
+    "cta_own": "Créer mon propre voyage",
+    "adapt": "Adapter ce voyage à moi",
+    "preparing": "Préparation du voyage…"
   }
 }

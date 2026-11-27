@@ -125,7 +125,7 @@ type PlanJson = { itinerary?: Array<{ day?: number }> } & Record<string, unknown
  * returns every section plus the first days, the other calls return only their itinerary
  * days, all in parallel, and the days are merged back in order.
  */
-async function generatePlanJson(input: z.infer<typeof TripInput>): Promise<PlanJson> {
+export async function generatePlanJson(input: z.infer<typeof TripInput>): Promise<PlanJson> {
   const gateway = getGateway();
   const model = gateway("google/gemini-3-flash-preview");
   const firstDays = Math.min(input.days, DAYS_PER_CALL);
