@@ -1,18 +1,30 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft, ArrowRight, AlertCircle, Bed, Bus, Camera, CloudSun, Compass, Gem, ShieldCheck, Sparkles,
+  UtensilsCrossed, Wallet, CalendarDays,
+} from "lucide-react";
 import { AppHeader } from "@/components/layout/AppHeader";
-import { FeaturedTripContent, FEATURED_TABS, type FeaturedTab, type FeaturedPlan } from "@/components/featured/FeaturedTripContent";
+import { FeaturedPlaceCard, type StoredPhoto } from "@/components/featured/FeaturedPlaceCard";
+import {
+  TABS, EASE, ItineraryTab, MapTab, BudgetBreakdown, TipList, SectionTitle, EmptyState, Composing,
+  type Plan,
+} from "@/routes/trip.$id";
+import type { PlacePhotoLite } from "@/lib/place-photos.functions";
 import { featuredTrip, localizedFeaturedTrip, FEATURED_TRIPS } from "@/lib/featured-trips";
-import { featuredDetailOptions } from "@/lib/featured.queries";
+import { featuredDetailOptions, featuredPhotosOptions } from "@/lib/featured.queries";
 import { cn } from "@/lib/utils";
+
+type TabKey = (typeof TABS)[number]["key"];
 
 /**
  * Public sample trip ("Voyages tendance"), readable in full without an account.
- * Mirrors the Lovable route (commit 5da30ad), adapted to the app: plain queries instead of
- * suspense/SSR, and the "Make this trip mine" bar sits above the mobile tab bar.
+ * Same tabs, order and components as a generated trip (/trip/$id), opening on the
+ * itinerary. Every photo comes from the featured-photos bucket (stored once on the
+ * server), so viewing a sample trip never calls Google.
  */
 export const Route = createFileRoute("/featured/$slug")({
   validateSearch: (search: Record<string, unknown>): { language?: string; tab?: string } => ({
@@ -25,91 +37,181 @@ export const Route = createFileRoute("/featured/$slug")({
   component: FeaturedPage,
 });
 
-function Preparing() {
-  const { t } = useTranslation();
-  return (
-    <div className="mx-auto max-w-lg px-6 py-20 text-center" role="status">
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-        className="mx-auto h-16 w-16 rounded-full border-2 border-copper border-t-transparent"
-      />
-      <p className="mt-6 font-display text-2xl">{t("featured.preparing")}</p>
-      <p className="mt-2 text-sm text-muted-foreground">{t("trip.weaving")}</p>
-    </div>
-  );
-}
-
 function FeaturedPage() {
   const { slug } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/featured/$slug" });
   const { t, i18n } = useTranslation();
+  const language = search.language ?? i18n.language;
   const destination = localizedFeaturedTrip(featuredTrip(slug), i18n.language);
-  const { data: trip, isLoading, isError, refetch } = useQuery(featuredDetailOptions(slug, search.language ?? i18n.language));
-  const tab: FeaturedTab = FEATURED_TABS.find((key) => key === search.tab) ?? "overview";
+  const { data: trip, isLoading, isError, refetch } = useQuery(featuredDetailOptions(slug, language));
+  const { data: photoData } = useQuery({ ...featuredPhotosOptions(slug, language), enabled: !!trip });
+  const tab: TabKey = TABS.find((tb) => tb.key === search.tab)?.key ?? "itinerary";
+
+  const stored: Record<string, StoredPhoto> = photoData?.photos ?? {};
+  // The itinerary component takes the trip page's photo shape.
+  const itineraryPhotos = useMemo(() => {
+    const out: Record<string, PlacePhotoLite> = {};
+    for (const [name, p] of Object.entries(stored)) out[name] = { url: p.url, source: "google", credit: p.credit ?? undefined };
+    return out;
+  }, [stored]);
+
+  const plan = (trip?.plan ?? null) as Plan | null;
+  const photoOf = (name?: string) => (name ? stored[name] ?? null : null);
+  const selectTab = (key: TabKey) => void navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
 
   return (
     <div className="min-h-screen pb-[calc(var(--tabbar-h)+var(--inset-bottom)+6rem)] md:pb-28">
       <AppHeader />
-      <main className="container-page max-w-5xl py-8 md:py-10">
-        <Link to="/" className="btn btn-ghost btn-sm mb-6">
+
+      <div className="container-page max-w-5xl pt-6">
+        <Link to="/" className="btn btn-ghost btn-sm">
           <ArrowLeft className="rtl:rotate-180" /> {t("nav.home")}
         </Link>
-        <header>
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="font-display text-4xl md:text-6xl">{destination.city}</h1>
-            <span className="text-lg text-muted-foreground">· {destination.country}</span>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <span>{t("trip.days_count", { count: destination.days })}</span>
-            <span className="font-semibold text-primary">{destination.budget} {destination.currency}</span>
+        <header className="mt-4">
+          <span className="eyebrow">{destination.country}</span>
+          <h1 className="display-xl mt-1">{destination.city}</h1>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <span className="badge"><CalendarDays /> {t("trip.days_count", { count: destination.days })}</span>
+            <span className="badge"><Wallet /> {destination.budget} {destination.currency}</span>
           </div>
         </header>
+      </div>
 
-        {isLoading && <Preparing />}
-        {isError && (
-          <div className="mx-auto max-w-lg py-16 text-center" role="alert">
-            <AlertCircle className="mx-auto h-8 w-8 text-copper" />
-            <p className="mt-4">{t("planner.errors.generate_failed")}</p>
-            <button type="button" className="btn btn-primary mt-5" onClick={() => void refetch()}>
-              {t("retry.button")}
-            </button>
-          </div>
-        )}
-        {trip && (
-          <>
-            <div data-swipe-ignore className="mt-8 overflow-x-auto border-b border-border scrollbar-none">
-              <div className="flex min-w-max gap-1" role="tablist">
-                {FEATURED_TABS.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === key}
-                    className={cn(
-                      "h-12 border-b-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors",
-                      tab === key ? "border-primary text-primary" : "border-transparent text-muted-foreground",
-                    )}
-                    onClick={() => void navigate({ search: (previous) => ({ ...previous, tab: key }), replace: true })}
-                  >
-                    {t(`trip.${key}`)}
-                  </button>
-                ))}
+      {isLoading && <Composing label={t("featured.preparing")} />}
+      {isError && (
+        <div className="container-page max-w-lg py-16 text-center" role="alert">
+          <AlertCircle className="mx-auto h-8 w-8 text-copper" />
+          <p className="mt-4">{t("planner.errors.generate_failed")}</p>
+          <button type="button" className="btn btn-primary mt-5" onClick={() => void refetch()}>{t("retry.button")}</button>
+        </div>
+      )}
+
+      {plan && trip && (
+        <>
+          {/* Same sticky tab strip as a generated trip */}
+          <div className="sticky top-[calc(4rem+var(--inset-top))] z-30 mt-6 border-b border-border bg-background">
+            <div data-swipe-ignore className="container-page max-w-5xl overflow-x-auto scrollbar-none">
+              <div className="inline-flex min-w-max gap-2 py-3" role="tablist">
+                {TABS.map((tb) => {
+                  const active = tab === tb.key;
+                  return (
+                    <button
+                      key={tb.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => selectTab(tb.key)}
+                      className={cn(
+                        "relative inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold whitespace-nowrap transition-colors active:scale-95",
+                        active ? "border-primary bg-gradient-brand text-primary-foreground shadow-cta" : "border-border bg-card text-muted-foreground",
+                      )}
+                    >
+                      <tb.icon className="h-4 w-4" />
+                      {t(`trip.${tb.key}`)}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-            <div className="mt-8" role="tabpanel">
-              <FeaturedTripContent
-                plan={trip.plan as FeaturedPlan}
-                tab={tab}
-                currency={trip.currency}
-                budget={Number(trip.budget)}
-                days={trip.days}
-              />
-            </div>
-          </>
-        )}
-      </main>
+          </div>
+
+          <div className="container-page max-w-5xl py-7 md:py-10">
+            <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
+              {tab === "itinerary" && (
+                <ItineraryTab plan={plan} currency={trip.currency} dayMeta={() => undefined} photos={itineraryPhotos} />
+              )}
+
+              {tab === "photo" && (
+                <Grid empty={!(plan.photo_spots ?? []).length} icon={Camera} title={t("trip.no_spots_match")}>
+                  {(plan.photo_spots ?? []).map((s, i) => (
+                    <FeaturedPlaceCard
+                      key={i} index={i} name={s.name} city={destination.city} photo={photoOf(s.name)} icon={Camera}
+                      eyebrow={s.style ? t(`trip.photo_modes.${s.style}`, { defaultValue: s.style }) : undefined}
+                      text={s.tip}
+                      chips={[s.best_time, s.duration, s.walking_distance, s.golden_hour ? t("trip.golden_hour") : null]}
+                    />
+                  ))}
+                </Grid>
+              )}
+
+              {tab === "map" && <MapTab plan={plan} />}
+
+              {tab === "hotels" && (
+                <Grid empty={!(plan.hotels ?? []).length} icon={Bed} title={t("trip.hotels")}>
+                  {(plan.hotels ?? []).map((h, i) => (
+                    <FeaturedPlaceCard
+                      key={i} index={i} name={h.name} city={destination.city} photo={photoOf(h.name)} icon={Bed}
+                      eyebrow={h.area} text={h.why}
+                      chips={[h.price_range, h.rating ? `★ ${h.rating}` : null]}
+                    />
+                  ))}
+                </Grid>
+              )}
+
+              {tab === "restaurants" && (
+                <Grid empty={!(plan.restaurants ?? []).length} icon={UtensilsCrossed} title={t("trip.restaurants")}>
+                  {(plan.restaurants ?? []).map((r, i) => (
+                    <FeaturedPlaceCard
+                      key={i} index={i} name={r.name} city={destination.city} photo={photoOf(r.name)} icon={UtensilsCrossed}
+                      eyebrow={r.cuisine} text={r.why}
+                      chips={[r.price, r.must_try, r.crowd ? t(`trip.crowd.${r.crowd}`) : null]}
+                    />
+                  ))}
+                </Grid>
+              )}
+
+              {tab === "activities" && (
+                <Grid empty={!(plan.activities ?? []).length} icon={Compass} title={t("trip.activities")}>
+                  {(plan.activities ?? []).map((a, i) => (
+                    <FeaturedPlaceCard
+                      key={i} index={i} name={a.name} city={destination.city} photo={photoOf(a.name)} icon={Compass}
+                      eyebrow={a.category} text={a.why}
+                      chips={[a.duration ?? a.avg_duration, a.best_hour, typeof a.cost === "number" ? `${a.cost} ${trip.currency}` : null, a.crowd ? t(`trip.crowd.${a.crowd}`) : null]}
+                    />
+                  ))}
+                </Grid>
+              )}
+
+              {tab === "gems" && (
+                <Grid empty={!(plan.hidden_gems ?? []).length} icon={Gem} title={t("trip.no_gems_yet")}>
+                  {(plan.hidden_gems ?? []).map((g, i) => (
+                    <FeaturedPlaceCard
+                      key={i} index={i} name={g.name} city={destination.city} photo={photoOf(g.name)} icon={Gem}
+                      eyebrow={t("trip.hidden_gem_badge")} quote={g.story}
+                      text={g.why_locals_love ? `${t("trip.locals_love")} · ${g.why_locals_love}` : undefined}
+                      chips={[g.duration, g.price, g.crowd ? t(`trip.crowd.${g.crowd}`) : null]}
+                    />
+                  ))}
+                </Grid>
+              )}
+
+              {tab === "budget" && (
+                <BudgetBreakdown b={plan.budget_breakdown} full tripBudget={Number(trip.budget)} tripDays={trip.days} />
+              )}
+              {tab === "transport" && <TipList items={plan.transport} icon={Bus} title={t("trip.transport")} />}
+              {tab === "weather" && <TipList items={plan.weather} icon={CloudSun} title={t("trip.weather")} />}
+              {tab === "safety" && <TipList items={plan.safety} icon={ShieldCheck} title={t("trip.safety")} />}
+
+              {tab === "overview" && (
+                <div className="grid gap-4 md:grid-cols-5 md:gap-5">
+                  <div className="card p-6 md:col-span-3 md:p-8">
+                    <SectionTitle icon={Sparkles} title={t("trip.overview")} ai />
+                    <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{plan.summary}</p>
+                    {plan.best_time && (
+                      <p className="mt-5 text-sm"><strong>{t("trip.best_time")} : </strong>{plan.best_time}</p>
+                    )}
+                  </div>
+                  <div className="card p-6 md:col-span-2 md:p-8">
+                    <SectionTitle icon={Wallet} title={t("trip.budget")} />
+                    <BudgetBreakdown b={plan.budget_breakdown} tripBudget={Number(trip.budget)} tripDays={trip.days} />
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </div>
+        </>
+      )}
 
       <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+var(--inset-bottom))] z-30 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:bottom-0">
         <div className="mx-auto max-w-5xl">
@@ -124,4 +226,9 @@ function FeaturedPage() {
       </div>
     </div>
   );
+}
+
+function Grid({ empty, icon, title, children }: { empty: boolean; icon: typeof Camera; title: string; children: React.ReactNode }) {
+  if (empty) return <EmptyState icon={icon} title={title} />;
+  return <div className="grid gap-4 md:grid-cols-2 md:gap-5">{children}</div>;
 }

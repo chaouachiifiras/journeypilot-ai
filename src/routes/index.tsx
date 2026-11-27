@@ -109,8 +109,11 @@ function Welcome() {
         </div>
       </section>
 
+      {/* ---------------- Trending sample trips, right under the "Plan my trip" hero ---------------- */}
+      <TrendingTrips />
+
       {/* ---------------- Facts strip ---------------- */}
-      <section className="relative z-10 -mt-14">
+      <section className="relative z-10">
         <div className="container-page">
           <motion.div
             {...reveal}
@@ -130,9 +133,6 @@ function Welcome() {
           </motion.div>
         </div>
       </section>
-
-      {/* ---------------- Trending sample trips (open without an account) ---------------- */}
-      <TrendingTrips />
 
       {/* ---------------- How it works ---------------- */}
       <section id="how" className="container-page scroll-mt-20 py-20 md:py-28">

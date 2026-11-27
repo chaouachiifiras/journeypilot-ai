@@ -42,15 +42,15 @@ export const Route = createFileRoute("/trip/$id")({
   component: TripView,
 });
 
-type Crowd = "quiet" | "moderate" | "busy";
-type Geo = { lat?: number; lng?: number };
-type Slot = { desc?: string; duration?: string; cost?: number; travel_time?: string; difficulty?: string; name?: string } & Geo;
-type Activity = { name: string; category?: string; duration?: string; why?: string; walking_time?: string; transport_time?: string; waiting_time?: string; difficulty?: string; best_hour?: string; avg_duration?: string; cost?: number; crowd?: Crowd } & Geo;
-type PhotoSpot = { name: string; best_time?: string; tip?: string; style?: string; angle?: string; crowd?: Crowd; walking_distance?: string; golden_hour?: boolean; night_ok?: boolean; duration?: string } & Geo;
-type HiddenGem = { name: string; story?: string; duration?: string; difficulty?: string; crowd?: Crowd; price?: string; map_query?: string; why_locals_love?: string } & Geo;
-type Hotel = { name: string; area?: string; price_range?: string; why?: string; rating?: number } & Geo;
-type Restaurant = { name: string; cuisine?: string; price?: string; why?: string; must_try?: string; crowd?: Crowd } & Geo;
-type Plan = {
+export type Crowd = "quiet" | "moderate" | "busy";
+export type Geo = { lat?: number; lng?: number };
+export type Slot = { desc?: string; duration?: string; cost?: number; travel_time?: string; difficulty?: string; name?: string } & Geo;
+export type Activity = { name: string; category?: string; duration?: string; why?: string; walking_time?: string; transport_time?: string; waiting_time?: string; difficulty?: string; best_hour?: string; avg_duration?: string; cost?: number; crowd?: Crowd } & Geo;
+export type PhotoSpot = { name: string; best_time?: string; tip?: string; style?: string; angle?: string; crowd?: Crowd; walking_distance?: string; golden_hour?: boolean; night_ok?: boolean; duration?: string } & Geo;
+export type HiddenGem = { name: string; story?: string; duration?: string; difficulty?: string; crowd?: Crowd; price?: string; map_query?: string; why_locals_love?: string } & Geo;
+export type Hotel = { name: string; area?: string; price_range?: string; why?: string; rating?: number } & Geo;
+export type Restaurant = { name: string; cuisine?: string; price?: string; why?: string; must_try?: string; crowd?: Crowd } & Geo;
+export type Plan = {
   summary?: string;
   best_time?: string;
   itinerary?: Array<{
@@ -76,7 +76,7 @@ type Plan = {
   };
 };
 
-const TABS = [
+export const TABS = [
   { key: "itinerary", icon: Clock },
   { key: "photo", icon: Camera },
   { key: "map", icon: MapPin },
@@ -96,7 +96,7 @@ const PHOTO_MODES = ["all", "instagram", "cinematic", "luxury", "romantic", "nig
 const TAB_KEYS = TABS.map((tb) => tb.key);
 const SWIPE_MIN_DISTANCE = 60;
 const SWIPE_MAX_VERTICAL_RATIO = 0.6; // swipe must be mostly horizontal, not a scroll
-const EASE = [0.22, 1, 0.36, 1] as const;
+export const EASE = [0.22, 1, 0.36, 1] as const;
 
 const ITINERARY_SLOTS = ["morning", "lunch", "afternoon", "sunset", "dinner", "night"] as const;
 
@@ -645,7 +645,7 @@ function TripActions({ trip, dayTitle }: { trip: ShareableTrip; dayTitle: (d: Sh
   );
 }
 
-function SectionTitle({ icon: Icon, title, ai }: { icon: typeof Clock; title: string; ai?: boolean }) {
+export function SectionTitle({ icon: Icon, title, ai }: { icon: typeof Clock; title: string; ai?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", ai ? "bg-gradient-ai" : "bg-primary-soft text-primary")}>
@@ -656,7 +656,7 @@ function SectionTitle({ icon: Icon, title, ai }: { icon: typeof Clock; title: st
   );
 }
 
-function EmptyState({
+export function EmptyState({
   icon: Icon, title, desc, action, className,
 }: {
   icon: typeof Clock;
@@ -717,7 +717,7 @@ function TripSkeleton() {
   );
 }
 
-function Composing({ label }: { label: string }) {
+export function Composing({ label }: { label: string }) {
   const { t } = useTranslation();
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-6 py-20 text-center">
@@ -733,7 +733,7 @@ function Composing({ label }: { label: string }) {
   );
 }
 
-function CrowdChip({ crowd }: { crowd: Crowd }) {
+export function CrowdChip({ crowd }: { crowd: Crowd }) {
   const { t } = useTranslation();
   const cls: Record<Crowd, string> = { quiet: "badge-success", moderate: "badge-warning", busy: "badge-danger" };
   return (
@@ -743,7 +743,7 @@ function CrowdChip({ crowd }: { crowd: Crowd }) {
   );
 }
 
-function DifficultyBadge({ value }: { value: string }) {
+export function DifficultyBadge({ value }: { value: string }) {
   const { t } = useTranslation();
   const cls = value === "challenging" ? "badge-copper" : value === "moderate" ? "badge-warning" : "badge-success";
   return <span className={cn("badge capitalize", cls)}>{t(`ui.difficulty.${value}`, { defaultValue: value })}</span>;
@@ -758,7 +758,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-function DirectionsBtn({ lat, lng, label }: { lat?: number; lng?: number; label?: string }) {
+export function DirectionsBtn({ lat, lng, label }: { lat?: number; lng?: number; label?: string }) {
   const { t } = useTranslation();
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return null;
   const href = googleDirectionsUrl(lat as number, lng as number);
@@ -942,7 +942,7 @@ function PhotoTab({
 /* Hidden gems & practical tips                                        */
 /* ------------------------------------------------------------------ */
 
-function GemCard({ g, city, index }: { g: HiddenGem; city: string; index: number }) {
+export function GemCard({ g, city, index }: { g: HiddenGem; city: string; index: number }) {
   const { t } = useTranslation();
   const query = g.map_query ?? `${g.name} ${city}`;
   const mapUrl = googleSearchUrl(query);
@@ -991,7 +991,7 @@ function GemCard({ g, city, index }: { g: HiddenGem; city: string; index: number
   );
 }
 
-function TipList({ items, icon: Icon, title }: { items?: string[]; icon: typeof Clock; title: string }) {
+export function TipList({ items, icon: Icon, title }: { items?: string[]; icon: typeof Clock; title: string }) {
   if (!items?.length) return <EmptyState icon={Icon} title={title} desc="—" />;
   return (
     <div>
@@ -1026,7 +1026,7 @@ function TipList({ items, icon: Icon, title }: { items?: string[]; icon: typeof 
  * place when resolved (otherwise the slot icon on the app's own gradient —
  * never a broken image) and opens a full-screen detail on tap.
  */
-function ItineraryTab({
+export function ItineraryTab({
   plan,
   currency,
   dayMeta,
@@ -1347,7 +1347,7 @@ const BUDGET_ROWS = [
   { key: "other", color: "var(--chart-5)", icon: CircleDollarSign },
 ] as const;
 
-function BudgetBreakdown({ b, full, tripBudget, tripDays }: { b: Plan["budget_breakdown"]; full?: boolean; tripBudget?: number; tripDays?: number }) {
+export function BudgetBreakdown({ b, full, tripBudget, tripDays }: { b: Plan["budget_breakdown"]; full?: boolean; tripBudget?: number; tripDays?: number }) {
   const { t } = useTranslation();
   if (!b) return <p className="mt-4 text-sm text-muted-foreground">—</p>;
   const total = b.total ?? 0;
@@ -1496,7 +1496,7 @@ function hasCoord<T extends { lat?: number; lng?: number }>(g: T | undefined | n
 
 const DAY_COLORS = ["#0f766e", "#0369a1", "#c2410c", "#7c3aed", "#be123c", "#166534", "#a16207"];
 
-function MapTab({ plan }: { plan: Plan }) {
+export function MapTab({ plan }: { plan: Plan }) {
   const { t } = useTranslation();
   const [dayFilter, setDayFilter] = useState<"all" | number>("all");
   const [layers, setLayers] = useState<Record<MapMarker["category"], boolean>>({
