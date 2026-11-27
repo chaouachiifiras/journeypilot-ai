@@ -28,7 +28,7 @@ android {
         applicationId "com.journeypilot.ai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 19
+        versionCode 20
         versionName "2.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resValue "string", "facebook_app_id", "1952312895747630"
