@@ -33,6 +33,7 @@ import { useAnonSession } from "@/lib/anon-session";
 import { cn } from "@/lib/utils";
 import { markImageBroken, useBrokenImages } from "@/lib/broken-images";
 import { openDirections, openMapSearch, googleSearchUrl, googleDirectionsUrl } from "@/lib/maps";
+import { displayPhotoUrl } from "@/lib/photo-url";
 
 export const Route = createFileRoute("/trip/$id")({
   // ?paywall=1 is set by the planner when the new trip is a free preview (see PREVIEW below).
@@ -1150,7 +1151,7 @@ function TimelineSlotCard({
         >
           {photo?.url ? (
             <img
-              src={photo.url}
+              src={displayPhotoUrl(photo.url)}
               alt={slot.name || t(`trip.slots.${label}`)}
               onError={() => markImageBroken(photo.url)}
               loading="lazy"
@@ -1263,7 +1264,7 @@ function SlotDetailSheet({
           >
             {photo?.url ? (
               <img
-                src={photo.url}
+                src={displayPhotoUrl(photo.url, 1280)}
                 alt={slot.name || t(`trip.slots.${label}`)}
                 onError={() => markImageBroken(photo.url)}
                 className="absolute inset-0 h-full w-full object-cover"
@@ -1314,7 +1315,7 @@ function SlotDetailSheet({
                 onClick={() => setZoomed(false)}
                 className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(0,0,0,0.95)] p-4"
               >
-                <img src={photo.url} alt={slot.name || t(`trip.slots.${label}`)} className="max-h-full max-w-full object-contain" />
+                <img src={displayPhotoUrl(photo.url, 1280)} alt={slot.name || t(`trip.slots.${label}`)} className="max-h-full max-w-full object-contain" />
                 <button
                   type="button"
                   onClick={(e) => {

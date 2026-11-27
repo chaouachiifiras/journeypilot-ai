@@ -45,7 +45,8 @@ function FeaturedPage() {
   const language = search.language ?? i18n.language;
   const destination = localizedFeaturedTrip(featuredTrip(slug), i18n.language);
   const { data: trip, isLoading, isError, refetch } = useQuery(featuredDetailOptions(slug, language));
-  const { data: photoData } = useQuery({ ...featuredPhotosOptions(slug, language), enabled: !!trip });
+  // Fetched in parallel with the trip (not after it): the stored photo list is independent.
+  const { data: photoData } = useQuery(featuredPhotosOptions(slug, language));
   const tab: TabKey = TABS.find((tb) => tb.key === search.tab)?.key ?? "itinerary";
 
   const stored: Record<string, StoredPhoto> = photoData?.photos ?? {};

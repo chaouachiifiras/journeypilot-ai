@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
-import { featuredListOptions } from "@/lib/featured.queries";
+import { featuredListOptions, featuredDetailOptions, featuredPhotosOptions } from "@/lib/featured.queries";
 import { FEATURED_TRIPS, featuredLanguage, featuredTrip, localizedFeaturedTrip } from "@/lib/featured-trips";
 import { FeaturedCover } from "./FeaturedCover";
 
@@ -13,8 +13,14 @@ import { FeaturedCover } from "./FeaturedCover";
  */
 export function TrendingTrips() {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
   const { data } = useQuery(featuredListOptions(i18n.language));
   const trips = data ?? FEATURED_TRIPS.map((trip) => ({ ...trip, cover: null }));
+  // Start loading the trip and its stored photo list as soon as a card is touched.
+  const warm = (slug: string) => {
+    void queryClient.prefetchQuery(featuredDetailOptions(slug, i18n.language));
+    void queryClient.prefetchQuery(featuredPhotosOptions(slug, i18n.language));
+  };
   return (
     <section className="container-page max-w-6xl py-10 md:py-14">
       <h2 className="font-display text-3xl md:text-4xl">{t("featured.title")}</h2>
@@ -29,6 +35,8 @@ export function TrendingTrips() {
               params={{ slug: trip.slug }}
               search={{ language: featuredLanguage(i18n.language) }}
               preload={false}
+              onPointerDown={() => warm(trip.slug)}
+              onMouseEnter={() => warm(trip.slug)}
               className="card card-hover group min-w-0 overflow-hidden"
             >
               <FeaturedCover cover={trip.cover} city={destination.city} />

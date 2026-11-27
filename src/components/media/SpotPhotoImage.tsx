@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { ImageOff, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SpotPhoto } from "@/lib/places/photospot.server";
+import { displayPhotoUrl } from "@/lib/photo-url";
 
 /**
  * Editorial hero image for a Photo Spot.
@@ -36,7 +37,7 @@ export function SpotPhotoImage({
       {usable ? (
         <>
           <motion.img
-            src={photo!.url}
+            src={displayPhotoUrl(photo!.url)}
             alt={photo!.placeName || name}
             loading="lazy"
             decoding="async"

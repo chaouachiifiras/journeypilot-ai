@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { ImageOff, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PlacePhoto } from "@/lib/places/types";
+import { displayPhotoUrl } from "@/lib/photo-url";
 
 /**
  * Photo for a NAMED venue.
@@ -43,7 +44,7 @@ export function VenuePhoto({
         <>
           {!loaded && <div className="skeleton absolute inset-0 rounded-none" />}
           <motion.img
-            src={photo!.url}
+            src={displayPhotoUrl(photo!.url)}
             alt={isReal ? name : `${t("ui.media.illustrative")} — ${name}`}
             loading="lazy"
             decoding="async"
