@@ -77,21 +77,9 @@ export function BookingCard({ city, country }: BookingDestination) {
   );
 }
 
+/** Same card as the Overview one (4 buttons in a grid, not a scrolling row), per user request. */
 export function BookingStrip({ city, country }: BookingDestination) {
-  const { t } = useTranslation();
-  const items = useBookingItems(city, country);
-
-  return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-soft">
-      <h3 className="font-display text-base">{t("booking.title")}</h3>
-      <div data-swipe-ignore className="mt-3 overflow-x-auto pb-1 scrollbar-none">
-        <div className="flex gap-2.5">
-          {items.map((item) => <BookingLink key={item.key} item={item} compact />)}
-        </div>
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">{t("booking.disclosure")}</p>
-    </div>
-  );
+  return <BookingCard city={city} country={country} />;
 }
 
 export function SingleBookingBanner({ kind, city }: { kind: "car" | "activities"; city: string }) {
