@@ -30,9 +30,10 @@ function snooze(version: string) {
 }
 
 /**
- * At launch of the Android app, asks Google Play whether a newer version is published and,
- * if so, offers to update (Google's in-app update screen) or to skip ("Later").
- * Only works for installs from the Play Store; silently does nothing elsewhere.
+ * At launch of the native app, asks the store whether a newer version is published and,
+ * if so, offers to update or to skip ("Later"). Android uses Google's in-app update screen;
+ * iOS opens the App Store page (Apple has no in-app update API).
+ * Silently does nothing on the web or when the store can't be reached.
  */
 export function UpdatePrompt() {
   const { t } = useTranslation();
@@ -42,19 +43,21 @@ export function UpdatePrompt() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (Capacitor.getPlatform() !== "android") return;
+    const platform = Capacitor.getPlatform();
+    if (platform !== "android" && platform !== "ios") return;
     let cancelled = false;
     (async () => {
       try {
         const { AppUpdate, AppUpdateAvailability } = await import("@capawesome/capacitor-app-update");
         const info = await AppUpdate.getAppUpdateInfo();
         if (cancelled || info.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) return;
-        const v = info.availableVersionCode ?? "new";
+        // Android reports version codes; iOS only reports version names (from the App Store).
+        const v = info.availableVersionCode ?? info.availableVersionName ?? "new";
         if (snoozed(v)) return;
         setVersion(v);
         setImmediateAllowed(!!info.immediateUpdateAllowed);
         setOpen(true);
-        logEvent("update_prompt_shown", { available: v, current: info.currentVersionCode });
+        logEvent("update_prompt_shown", { available: v, current: info.currentVersionCode ?? info.currentVersionName ?? "" });
       } catch {
         /* not installed from Play, offline, or Play services unavailable */
       }
