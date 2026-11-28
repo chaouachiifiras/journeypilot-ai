@@ -445,5 +445,13 @@
     "cta_own": "Créer mon propre voyage",
     "adapt": "Adapter ce voyage à moi",
     "preparing": "Préparation du voyage…"
+  },
+  "booking": {
+    "title": "Réserver votre voyage",
+    "flights": "Vols",
+    "car_rental": "Location de voiture",
+    "esim": "eSIM",
+    "activities": "Billets & activités",
+    "disclosure": "Liens partenaires — nous pouvons percevoir une petite commission sans frais supplémentaires pour vous."
   }
 }

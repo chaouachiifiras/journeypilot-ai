@@ -48,6 +48,11 @@ async function openExternal(primary: string, fallback: string) {
   }
 }
 
+/** Opens a partner or external URL in the system browser (outside the WebView on Capacitor). */
+export function openExternalUrl(url: string) {
+  void openExternal(url, url);
+}
+
 export function appleDirectionsUrl(lat: number, lng: number) {
   return `https://maps.apple.com/?daddr=${lat},${lng}`;
 }

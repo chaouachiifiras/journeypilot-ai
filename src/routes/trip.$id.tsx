@@ -25,6 +25,7 @@ import { TripMap, MapLegend, type MapMarker } from "@/components/trip/TripMap";
 import { SpotPhotoImage } from "@/components/media/SpotPhotoImage";
 import { Recommendations } from "@/components/trip/Recommendations";
 import { Activities } from "@/components/trip/Activities";
+import { BookingCard, SingleBookingBanner } from "@/components/trip/BookingCard";
 import { PoseGuide } from "@/components/trip/PoseGuide";
 import { getTrip, getTripSkeleton, retryTripPlan } from "@/lib/trips.functions";
 import { getPhotoSpots } from "@/lib/photospots.functions";
@@ -497,6 +498,9 @@ function TripView() {
                 <SectionTitle icon={Wallet} title={t("trip.budget")} />
                 <BudgetBreakdown b={plan.budget_breakdown} tripBudget={trip.budget} tripDays={trip.days} />
               </div>
+              <div className="md:col-span-5">
+                <BookingCard city={trip.city} country={trip.country} />
+              </div>
             </div>
           )}
 
@@ -523,7 +527,12 @@ function TripView() {
 
           {tab === "hotels" && <Recommendations tripId={trip.id} kind="hotel" onRequestUnlock={openPaywall} />}
           {tab === "restaurants" && <Recommendations tripId={trip.id} kind="restaurant" onRequestUnlock={openPaywall} />}
-          {tab === "activities" && <Activities tripId={trip.id} currency={trip.currency} onRequestUnlock={openPaywall} />}
+          {tab === "activities" && (
+            <div className="space-y-5">
+              <SingleBookingBanner kind="activities" city={trip.city} />
+              <Activities tripId={trip.id} currency={trip.currency} onRequestUnlock={openPaywall} />
+            </div>
+          )}
           {tab === "photo" && (
             <PhotoTab spots={plan.photo_spots ?? []} tripId={trip.id} onRequestUnlock={openPaywall} />
           )}
@@ -548,7 +557,12 @@ function TripView() {
           {tab === "budget" && (
             <BudgetBreakdown b={plan.budget_breakdown} full tripBudget={trip.budget} tripDays={trip.days} />
           )}
-          {tab === "transport" && <TipList items={plan.transport} icon={Bus} title={t("trip.transport")} />}
+          {tab === "transport" && (
+            <div className="space-y-4">
+              <SingleBookingBanner kind="car" city={trip.city} />
+              <TipList items={plan.transport} icon={Bus} title={t("trip.transport")} />
+            </div>
+          )}
           {tab === "weather" && <TipList items={plan.weather} icon={CloudSun} title={t("trip.weather")} />}
           {tab === "safety" && <TipList items={plan.safety} icon={ShieldCheck} title={t("trip.safety")} />}
         </motion.div>

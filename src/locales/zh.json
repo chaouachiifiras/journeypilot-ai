@@ -417,5 +417,13 @@
     "cta_own": "规划我的专属行程",
     "adapt": "将此行程定制为我的旅行",
     "preparing": "正在准备行程…"
+  },
+  "booking": {
+    "title": "预订你的行程",
+    "flights": "机票",
+    "car_rental": "租车",
+    "esim": "eSIM",
+    "activities": "门票与活动",
+    "disclosure": "合作伙伴链接 — 我们可能会获得少量佣金，但不会向你收取任何额外费用。"
   }
 }

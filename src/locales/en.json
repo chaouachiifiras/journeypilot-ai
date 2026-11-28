@@ -445,5 +445,13 @@
     "cta_own": "Plan my own trip",
     "adapt": "Make this trip mine",
     "preparing": "Preparing the trip…"
+  },
+  "booking": {
+    "title": "Book your trip",
+    "flights": "Flights",
+    "car_rental": "Car rental",
+    "esim": "eSIM",
+    "activities": "Tickets & activities",
+    "disclosure": "Partner links — we may earn a small commission at no extra cost to you."
   }
 }

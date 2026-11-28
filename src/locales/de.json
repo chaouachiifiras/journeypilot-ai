@@ -422,5 +422,13 @@
     "cta_own": "Meine eigene Reise planen",
     "adapt": "Diese Reise an mich anpassen",
     "preparing": "Die Reise wird vorbereitet…"
+  },
+  "booking": {
+    "title": "Reise buchen",
+    "flights": "Flüge",
+    "car_rental": "Mietwagen",
+    "esim": "eSIM",
+    "activities": "Tickets & Aktivitäten",
+    "disclosure": "Partnerlinks — wir erhalten möglicherweise eine kleine Provision ohne zusätzliche Kosten für dich."
   }
 }

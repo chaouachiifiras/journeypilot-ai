@@ -6,7 +6,7 @@ export type Policy = { title: string; updated: string; sections: PolicySection[]
 
 const fr: Policy = {
   title: "Politique de confidentialité",
-  updated: "Dernière mise à jour : 4 novembre 2026",
+  updated: "Dernière mise à jour : 28 novembre 2026",
   sections: [
     {
       title: "1. À propos",
@@ -87,6 +87,9 @@ const fr: Policy = {
             { label: "RevenueCat", text: "— gestion des abonnements achetés via l'App Store ou Google Play." },
           ],
         },
+        {
+          text: "L'application contient également des liens d'affiliation vers des partenaires Travelpayouts (Aviasales, GetRentacar, Yesim et Tiqets). Cliquer sur l'un de ces liens vous redirige vers le site du partenaire, qui peut déposer ses propres cookies selon sa propre politique de confidentialité. JourneyPilot AI ne partage aucune donnée personnelle avec ces partenaires.",
+        },
       ],
     },
     {
@@ -138,7 +141,7 @@ const fr: Policy = {
 
 const en: Policy = {
   title: "Privacy Policy",
-  updated: "Last updated: November 4, 2026",
+  updated: "Last updated: November 28, 2026",
   sections: [
     {
       title: "1. About",
@@ -216,6 +219,9 @@ const en: Policy = {
             { label: "RevenueCat", text: "— management of subscriptions purchased through the App Store or Google Play." },
           ],
         },
+        {
+          text: "The app also contains affiliate links to Travelpayouts partners (Aviasales, GetRentacar, Yesim, and Tiqets). Clicking one sends you to the partner's website, which may set its own cookies under its own privacy policy. JourneyPilot AI does not share personal data with these partners.",
+        },
       ],
     },
     {
@@ -263,7 +269,7 @@ const en: Policy = {
 
 const ar: Policy = {
   title: "سياسة الخصوصية",
-  updated: "آخر تحديث: 4 نوفمبر 2026",
+  updated: "آخر تحديث: 28 نوفمبر 2026",
   sections: [
     {
       title: "1. نبذة عنا",
@@ -340,6 +346,9 @@ const ar: Policy = {
             },
             { label: "RevenueCat", text: "— إدارة الاشتراكات المشتراة عبر App Store أو Google Play." },
           ],
+        },
+        {
+          text: "يحتوي التطبيق أيضًا على روابط تابعة لدى شركاء Travelpayouts (Aviasales وGetRentacar وYesim وTiqets). يؤدي النقر على أحد هذه الروابط إلى نقلك إلى موقع الشريك، والذي قد يضع ملفات تعريف الارتباط الخاصة به وفقًا لسياسة الخصوصية لديه. لا يشارك التطبيق أي بيانات شخصية مع هؤلاء الشركاء.",
         },
       ],
     },

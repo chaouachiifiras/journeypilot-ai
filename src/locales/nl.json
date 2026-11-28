@@ -422,5 +422,13 @@
     "cta_own": "Plan mijn eigen reis",
     "adapt": "Pas deze reis aan mij aan",
     "preparing": "De reis wordt voorbereid…"
+  },
+  "booking": {
+    "title": "Boek je reis",
+    "flights": "Vluchten",
+    "car_rental": "Autoverhuur",
+    "esim": "eSIM",
+    "activities": "Tickets & activiteiten",
+    "disclosure": "Partnerlinks — we ontvangen mogelijk een kleine commissie zonder extra kosten voor jou."
   }
 }

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { FeaturedPlaceCard, type StoredPhoto } from "@/components/featured/FeaturedPlaceCard";
+import { BookingCard, SingleBookingBanner } from "@/components/trip/BookingCard";
 import {
   TABS, EASE, ItineraryTab, MapTab, BudgetBreakdown, TipList, SectionTitle, EmptyState, Composing,
   type Plan,
@@ -163,6 +164,11 @@ function FeaturedPage() {
               )}
 
               {tab === "activities" && (
+                <div className="mb-5">
+                  <SingleBookingBanner kind="activities" city={destination.city} />
+                </div>
+              )}
+              {tab === "activities" && (
                 <Grid empty={!(plan.activities ?? []).length} icon={Compass} title={t("trip.activities")}>
                   {(plan.activities ?? []).map((a, i) => (
                     <FeaturedPlaceCard
@@ -190,7 +196,12 @@ function FeaturedPage() {
               {tab === "budget" && (
                 <BudgetBreakdown b={plan.budget_breakdown} full tripBudget={Number(trip.budget)} tripDays={trip.days} />
               )}
-              {tab === "transport" && <TipList items={plan.transport} icon={Bus} title={t("trip.transport")} />}
+              {tab === "transport" && (
+                <div className="space-y-4">
+                  <SingleBookingBanner kind="car" city={destination.city} />
+                  <TipList items={plan.transport} icon={Bus} title={t("trip.transport")} />
+                </div>
+              )}
               {tab === "weather" && <TipList items={plan.weather} icon={CloudSun} title={t("trip.weather")} />}
               {tab === "safety" && <TipList items={plan.safety} icon={ShieldCheck} title={t("trip.safety")} />}
 
@@ -206,6 +217,9 @@ function FeaturedPage() {
                   <div className="card p-6 md:col-span-2 md:p-8">
                     <SectionTitle icon={Wallet} title={t("trip.budget")} />
                     <BudgetBreakdown b={plan.budget_breakdown} tripBudget={Number(trip.budget)} tripDays={trip.days} />
+                  </div>
+                  <div className="md:col-span-5">
+                    <BookingCard city={destination.city} country={destination.country} />
                   </div>
                 </div>
               )}
