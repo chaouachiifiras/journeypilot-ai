@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { FeaturedPlaceCard, type StoredPhoto } from "@/components/featured/FeaturedPlaceCard";
-import { BookingCard, SingleBookingBanner } from "@/components/trip/BookingCard";
+import { BookingCard, BookingStrip, SingleBookingBanner } from "@/components/trip/BookingCard";
 import {
   TABS, EASE, ItineraryTab, MapTab, BudgetBreakdown, TipList, SectionTitle, EmptyState, Composing,
   type Plan,
@@ -121,7 +121,10 @@ function FeaturedPage() {
           <div className="container-page max-w-5xl py-7 md:py-10">
             <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
               {tab === "itinerary" && (
-                <ItineraryTab plan={plan} currency={trip.currency} dayMeta={() => undefined} photos={itineraryPhotos} />
+                <div className="space-y-8">
+                  <BookingStrip city={destination.city} country={destination.country} />
+                  <ItineraryTab plan={plan} currency={trip.currency} dayMeta={() => undefined} photos={itineraryPhotos} />
+                </div>
               )}
 
               {tab === "photo" && (
@@ -194,7 +197,10 @@ function FeaturedPage() {
               )}
 
               {tab === "budget" && (
-                <BudgetBreakdown b={plan.budget_breakdown} full tripBudget={Number(trip.budget)} tripDays={trip.days} />
+                <div className="space-y-6">
+                  <BookingStrip city={destination.city} country={destination.country} />
+                  <BudgetBreakdown b={plan.budget_breakdown} full tripBudget={Number(trip.budget)} tripDays={trip.days} />
+                </div>
               )}
               {tab === "transport" && (
                 <div className="space-y-4">
@@ -207,6 +213,9 @@ function FeaturedPage() {
 
               {tab === "overview" && (
                 <div className="grid gap-4 md:grid-cols-5 md:gap-5">
+                  <div className="md:col-span-5">
+                    <BookingCard city={destination.city} country={destination.country} />
+                  </div>
                   <div className="card p-6 md:col-span-3 md:p-8">
                     <SectionTitle icon={Sparkles} title={t("trip.overview")} ai />
                     <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{plan.summary}</p>
@@ -217,9 +226,6 @@ function FeaturedPage() {
                   <div className="card p-6 md:col-span-2 md:p-8">
                     <SectionTitle icon={Wallet} title={t("trip.budget")} />
                     <BudgetBreakdown b={plan.budget_breakdown} tripBudget={Number(trip.budget)} tripDays={trip.days} />
-                  </div>
-                  <div className="md:col-span-5">
-                    <BookingCard city={destination.city} country={destination.country} />
                   </div>
                 </div>
               )}

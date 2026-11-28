@@ -25,7 +25,7 @@ import { TripMap, MapLegend, type MapMarker } from "@/components/trip/TripMap";
 import { SpotPhotoImage } from "@/components/media/SpotPhotoImage";
 import { Recommendations } from "@/components/trip/Recommendations";
 import { Activities } from "@/components/trip/Activities";
-import { BookingCard, SingleBookingBanner } from "@/components/trip/BookingCard";
+import { BookingCard, BookingStrip, SingleBookingBanner } from "@/components/trip/BookingCard";
 import { PoseGuide } from "@/components/trip/PoseGuide";
 import { getTrip, getTripSkeleton, retryTripPlan } from "@/lib/trips.functions";
 import { getPhotoSpots } from "@/lib/photospots.functions";
@@ -80,6 +80,7 @@ export type Plan = {
 
 export const TABS = [
   { key: "itinerary", icon: Clock },
+  { key: "overview", icon: Sparkles },
   { key: "photo", icon: Camera },
   { key: "map", icon: MapPin },
   { key: "hotels", icon: Bed },
@@ -90,7 +91,6 @@ export const TABS = [
   { key: "transport", icon: Bus },
   { key: "weather", icon: CloudSun },
   { key: "safety", icon: ShieldCheck },
-  { key: "overview", icon: Sparkles },
 ] as const;
 
 const PHOTO_MODES = ["all", "instagram", "cinematic", "luxury", "romantic", "night", "drone", "nature", "architecture", "hidden"] as const;
@@ -477,6 +477,9 @@ function TripView() {
         >
           {tab === "overview" && (
             <div className="grid gap-4 md:grid-cols-5 md:gap-5">
+              <div className="md:col-span-5">
+                <BookingCard city={trip.city} country={trip.country} />
+              </div>
               <div className="card p-6 md:col-span-3 md:p-8">
                 <SectionTitle icon={Sparkles} title={t("trip.overview")} ai />
                 <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
@@ -498,9 +501,6 @@ function TripView() {
                 <SectionTitle icon={Wallet} title={t("trip.budget")} />
                 <BudgetBreakdown b={plan.budget_breakdown} tripBudget={trip.budget} tripDays={trip.days} />
               </div>
-              <div className="md:col-span-5">
-                <BookingCard city={trip.city} country={trip.country} />
-              </div>
             </div>
           )}
 
@@ -516,6 +516,8 @@ function TripView() {
           )}
 
           {tab === "itinerary" && (
+            <div className="space-y-8">
+            <BookingStrip city={trip.city} country={trip.country} />
             <ItineraryTab
               plan={plan}
               currency={trip.currency}
@@ -523,6 +525,7 @@ function TripView() {
               photos={photos}
               onRequestUnlock={openPaywall}
             />
+            </div>
           )}
 
           {tab === "hotels" && <Recommendations tripId={trip.id} kind="hotel" onRequestUnlock={openPaywall} />}
@@ -555,7 +558,10 @@ function TripView() {
             </div>
           )}
           {tab === "budget" && (
-            <BudgetBreakdown b={plan.budget_breakdown} full tripBudget={trip.budget} tripDays={trip.days} />
+            <div className="space-y-6">
+              <BookingStrip city={trip.city} country={trip.country} />
+              <BudgetBreakdown b={plan.budget_breakdown} full tripBudget={trip.budget} tripDays={trip.days} />
+            </div>
           )}
           {tab === "transport" && (
             <div className="space-y-4">
