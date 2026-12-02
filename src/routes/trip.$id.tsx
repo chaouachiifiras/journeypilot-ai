@@ -14,6 +14,8 @@ import {
 import { PaywallDialog } from "@/components/paywall/PaywallDialog";
 import { GuestUnlockContext, LockedPreviewCard } from "@/components/paywall/LockedPreviewCard";
 import { AuthDialog } from "@/components/auth/AuthDialog";
+import { PremiumUpsellCard } from "@/components/paywall/PremiumUpsellCard";
+import { PREMIUM_STATUS_QUERY_KEY } from "@/lib/premium.functions";
 import { logEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -333,6 +335,7 @@ function TripView() {
 
   const handleSubscribed = () => {
     setPaywallOpen(false);
+    void queryClient.invalidateQueries({ queryKey: PREMIUM_STATUS_QUERY_KEY });
     invalidateTripQueries();
   };
 
@@ -556,6 +559,11 @@ function TripView() {
                 <SectionTitle icon={Wallet} title={t("trip.budget")} />
                 <BudgetBreakdown b={plan.budget_breakdown} tripBudget={trip.budget} tripDays={trip.days} />
               </div>
+              {!locked && (
+                <div className="md:col-span-2">
+                  <PremiumUpsellCard placement="trip" onOpenPaywall={() => setPaywallOpen(true)} />
+                </div>
+              )}
             </div>
           )}
 
@@ -580,6 +588,7 @@ function TripView() {
               photos={photos}
               onRequestUnlock={openPaywall}
             />
+            {!locked && <PremiumUpsellCard placement="trip" onOpenPaywall={() => setPaywallOpen(true)} />}
             </div>
           )}
 

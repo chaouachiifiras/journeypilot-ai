@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { PaywallDialog } from "@/components/paywall/PaywallDialog";
+import { PremiumUpsellCard } from "@/components/paywall/PremiumUpsellCard";
+import { PREMIUM_STATUS_QUERY_KEY } from "@/lib/premium.functions";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { AppHeader } from "@/components/layout/AppHeader";
@@ -11,7 +14,7 @@ import { ArrowUpRight, CalendarDays, Compass, Loader2, Lock, Plane, Plus, Sparkl
 import mountains from "@/assets/scene-mountains.jpg";
 import { cn } from "@/lib/utils";
 import { isNative, offlineTrips } from "@/lib/native-trip";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/profile")({
   component: Profile,
@@ -22,6 +25,7 @@ function Profile() {
   const { t, i18n } = useTranslation();
   const list = useServerFn(listTrips);
   const fetchTrip = useServerFn(getTrip);
+  const queryClient = useQueryClient();
 
   // On-device copy of the list (native app only), so saved trips can still be
   // opened without a connection.
@@ -49,6 +53,12 @@ function Profile() {
   });
   const trips = fetched ?? cachedList ?? [];
   const isLoading = fetching && !cachedList;
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const handleSubscribed = () => {
+    setPaywallOpen(false);
+    void queryClient.invalidateQueries({ queryKey: PREMIUM_STATUS_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: ["trips"] });
+  };
 
   if (ready && isAnonymous && !cachedList?.length) {
     return (
@@ -111,6 +121,12 @@ function Profile() {
         )}
 
         {trips.length > 0 && (
+          <div className="mt-8">
+            <PremiumUpsellCard placement="profile" onOpenPaywall={() => setPaywallOpen(true)} />
+          </div>
+        )}
+
+        {trips.length > 0 && (
           <div className="mt-10 grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
             {trips.map((tr, i) => (
               <motion.div
@@ -169,6 +185,7 @@ function Profile() {
           </div>
         )}
       </div>
+      <PaywallDialog open={paywallOpen} onOpenChange={setPaywallOpen} onSubscribed={handleSubscribed} />
     </div>
   );
 }

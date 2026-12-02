@@ -130,6 +130,7 @@
   --gradient-booking-car: linear-gradient(135deg, #f59e0b, #ea580c);
   --gradient-booking-esim: linear-gradient(135deg, #8b5cf6, #9333ea);
   --gradient-booking-activities: linear-gradient(135deg, #10b981, #0d9488);
+  --gradient-upsell: linear-gradient(135deg, #f59e0b, #ea580c, #d97706);
   --gradient-copper: linear-gradient(135deg, #d9823f 0%, #b24e2b 100%);
   --gradient-ai: linear-gradient(115deg, #1f7f6b 0%, #34a088 48%, #cf9d4f 100%);
   --gradient-hero: linear-gradient(180deg, rgba(246, 242, 234, 0) 0%, rgba(246, 242, 234, 0.6) 60%, #f6f2ea 100%);
@@ -499,6 +500,7 @@
   .booking-activities { background-image: var(--gradient-booking-activities); }
   .booking-icon { background: var(--booking-icon); color: var(--booking-foreground); }
   .booking-external { color: var(--booking-foreground); opacity: 0.85; }
+  .upsell-border { background-image: var(--gradient-upsell); }
   .bg-gradient-ai { background: var(--gradient-ai); color: #fff; }
   .shadow-xs { box-shadow: var(--shadow-xs); }
   .shadow-soft { box-shadow: var(--shadow-soft); }

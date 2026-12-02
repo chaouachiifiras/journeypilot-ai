@@ -436,5 +436,13 @@
     "cta_body": "Erstelle ein kostenloses Konto, um alle Tage, die Karte, Hotels und Restaurants freizuschalten und diese Reise zu behalten.",
     "cta_button": "Mein kostenloses Konto erstellen",
     "max_days_error": "Erstelle ein kostenloses Konto, um Reisen über 7 Tage zu planen"
+  },
+  "upsell": {
+    "title": "✨ Hol dir Premium",
+    "body": "Unbegrenzte Reisen, alle Tage jeder Route, alle Geheimtipps und Fotospots.",
+    "trial_badge": "{{days}} Tage kostenlos testen",
+    "cta_trial": "{{days}} Tage kostenlos testen",
+    "cta": "Premium ansehen",
+    "later": "Später"
   }
 }

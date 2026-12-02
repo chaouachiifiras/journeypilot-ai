@@ -28,8 +28,8 @@ android {
         applicationId "com.journeypilot.ai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 24
-        versionName "2.6"
+        versionCode 25
+        versionName "2.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resValue "string", "facebook_app_id", "1952312895747630"
         resValue "string", "facebook_client_token", metaClientToken

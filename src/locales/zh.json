@@ -431,5 +431,13 @@
     "cta_body": "创建免费账号即可解锁所有天数、地图、酒店和餐厅，并永久保存此行程。",
     "cta_button": "创建我的免费账号",
     "max_days_error": "创建免费账号即可规划超过 7 天的行程"
+  },
+  "upsell": {
+    "title": "✨ 升级 Premium",
+    "body": "无限行程、查看每一天的完整安排、解锁全部隐藏宝藏和拍照机位。",
+    "trial_badge": "免费试用 {{days}} 天",
+    "cta_trial": "免费试用 {{days}} 天",
+    "cta": "查看 Premium",
+    "later": "暂不"
   }
 }

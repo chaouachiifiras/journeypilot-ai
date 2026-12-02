@@ -459,5 +459,13 @@
     "cta_body": "Créez un compte gratuit pour débloquer tous les jours, la carte, les hôtels et restaurants, et conserver ce voyage.",
     "cta_button": "Créer mon compte gratuit",
     "max_days_error": "Créez un compte gratuit pour planifier des voyages de plus de 7 jours"
+  },
+  "upsell": {
+    "title": "✨ Passez à Premium",
+    "body": "Voyages illimités, tous les jours de chaque itinéraire, toutes les pépites cachées et les spots photo.",
+    "trial_badge": "Essai gratuit de {{days}} jours",
+    "cta_trial": "Essayer gratuitement {{days}} jours",
+    "cta": "Voir Premium",
+    "later": "Plus tard"
   }
 }

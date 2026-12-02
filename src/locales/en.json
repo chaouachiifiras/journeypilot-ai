@@ -459,5 +459,13 @@
     "cta_body": "Create a free account to unlock all days, the map, hotels and restaurants, and keep this trip.",
     "cta_button": "Create my free account",
     "max_days_error": "Create a free account to plan trips longer than 7 days"
+  },
+  "upsell": {
+    "title": "✨ Go Premium",
+    "body": "Unlimited trips, every day of every itinerary, all hidden gems and photo spots.",
+    "trial_badge": "{{days}}-day free trial",
+    "cta_trial": "Try free for {{days}} days",
+    "cta": "See Premium",
+    "later": "Not now"
   }
 }

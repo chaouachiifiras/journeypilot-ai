@@ -27,7 +27,7 @@ const DAYS_PER_UNIT: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR
  * Length of the free trial the store offers this user, or null. Google Play only returns
  * offers the user is eligible for, so someone who already had a trial gets null here.
  */
-function freeTrialDays(introPrice: { price: number; periodUnit: string; periodNumberOfUnits: number } | null) {
+export function freeTrialDays(introPrice: { price: number; periodUnit: string; periodNumberOfUnits: number } | null) {
   if (!introPrice || introPrice.price !== 0) return null;
   const days = (DAYS_PER_UNIT[introPrice.periodUnit] ?? 0) * introPrice.periodNumberOfUnits;
   return days > 0 ? days : null;

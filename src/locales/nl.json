@@ -436,5 +436,13 @@
     "cta_body": "Maak een gratis account aan om alle dagen, de kaart, hotels en restaurants te ontgrendelen en deze reis te bewaren.",
     "cta_button": "Mijn gratis account aanmaken",
     "max_days_error": "Maak een gratis account aan om reizen langer dan 7 dagen te plannen"
+  },
+  "upsell": {
+    "title": "✨ Ga voor Premium",
+    "body": "Onbeperkt reizen, elke dag van elke route, alle verborgen parels en fotospots.",
+    "trial_badge": "{{days}} dagen gratis proberen",
+    "cta_trial": "Probeer {{days}} dagen gratis",
+    "cta": "Bekijk Premium",
+    "later": "Niet nu"
   }
 }
