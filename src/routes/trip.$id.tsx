@@ -12,7 +12,9 @@ import {
   Heart, Timer, Route as RouteIcon, AlertCircle, Share2, CalendarPlus, WifiOff, Loader2, RotateCw, Lock,
 } from "lucide-react";
 import { PaywallDialog } from "@/components/paywall/PaywallDialog";
-import { LockedPreviewCard } from "@/components/paywall/LockedPreviewCard";
+import { GuestUnlockContext, LockedPreviewCard } from "@/components/paywall/LockedPreviewCard";
+import { AuthDialog } from "@/components/auth/AuthDialog";
+import { logEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -157,8 +159,20 @@ function TripView() {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("itinerary");
   const { paywall } = Route.useSearch();
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const autoOpenedPaywallRef = useRef(false);
   const lockedRef = useRef(false);
+  // Guest trip (made without an account): locked parts ask for a free sign-up, not the paywall.
+  const guestRef = useRef(false);
+  const loggedGuestPromptRef = useRef(false);
+  const openUnlock = () => {
+    if (guestRef.current) {
+      logEvent("guest_signup_clicked");
+      setAuthOpen(true);
+    } else {
+      setPaywallOpen(true);
+    }
+  };
 
   // Swipe left/right to move between tabs. Ignored when the gesture starts inside a
   // nested horizontally-scrollable strip (e.g. the photo-mode filter chips) — see
@@ -192,7 +206,7 @@ function TripView() {
     const next = idx + delta;
     if (next < 0 || next >= TAB_KEYS.length) return;
     const nextKey = TAB_KEYS[next]!;
-    if (lockedRef.current && nextKey === "map") setPaywallOpen(true);
+    if (lockedRef.current && nextKey === "map") openUnlock();
     else selectTab(nextKey);
   };
 
@@ -226,7 +240,8 @@ function TripView() {
 
   const { data: fetchedTrip, isError: tripError } = useQuery({
     queryKey: ["trip", id],
-    enabled: ready && !isAnonymous,
+    // Guests can open the trip they made without an account (the server only returns their own).
+    enabled: ready,
     retry: cachedTrip ? 1 : 3,
     refetchInterval: (q) => {
       const s = (q.state.data as { status?: string } | undefined)?.status;
@@ -244,7 +259,7 @@ function TripView() {
   // Narrative structure (Overview / Map / Itinerary) comes from trip_skeleton in Supabase.
   const { data: fetchedSkeleton } = useQuery({
     queryKey: ["trip-skeleton", id],
-    enabled: ready && !isAnonymous,
+    enabled: ready,
     queryFn: async () => {
       const row = await fetchSkeleton({ data: { trip_id: id } });
       if (row) offlineTrips.saveSkeleton(id, row);
@@ -276,22 +291,53 @@ function TripView() {
   // premium content (days 3+, extra places, hidden gems) and marks the trip `locked`.
   const isLocked = Boolean((data as { locked?: boolean } | null | undefined)?.locked);
   lockedRef.current = isLocked;
+  // GUEST: a trip made without an account comes back locked like a preview, with `guest: true`;
+  // the locks then offer a free sign-up, and the server unlocks it once the user has an account.
+  const isGuest = isLocked && Boolean((data as { guest?: boolean } | null | undefined)?.guest);
+  guestRef.current = isGuest;
 
   useEffect(() => {
-    if (paywall === "1" && isLocked && !autoOpenedPaywallRef.current) {
+    if (paywall === "1" && isLocked && !isGuest && !autoOpenedPaywallRef.current) {
       autoOpenedPaywallRef.current = true;
       setPaywallOpen(true);
     }
-  }, [paywall, isLocked]);
+  }, [paywall, isLocked, isGuest]);
 
-  const handleSubscribed = () => {
-    setPaywallOpen(false);
+  useEffect(() => {
+    if (isGuest && !loggedGuestPromptRef.current) {
+      loggedGuestPromptRef.current = true;
+      logEvent("guest_signup_prompt_shown");
+    }
+  }, [isGuest]);
+
+  const invalidateTripQueries = () => {
     for (const key of [["trip", id], ["trip-skeleton", id], ["recommendations", id], ["activities", id], ["photo-spots", id], ["trips"]]) {
       void queryClient.invalidateQueries({ queryKey: key });
     }
   };
 
-  if (ready && isAnonymous && !cachedTrip) {
+  // Signed up from this guest trip without a page reload: fetch the now unlocked trip.
+  const wasGuestRef = useRef(false);
+  useEffect(() => {
+    if (isGuest) wasGuestRef.current = true;
+  }, [isGuest]);
+  useEffect(() => {
+    if (!ready || isAnonymous || !wasGuestRef.current) return;
+    wasGuestRef.current = false;
+    setAuthOpen(false);
+    invalidateTripQueries();
+    logEvent("guest_trip_unlocked");
+    // invalidateTripQueries only depends on the trip id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, isAnonymous]);
+
+  const handleSubscribed = () => {
+    setPaywallOpen(false);
+    invalidateTripQueries();
+  };
+
+  // A guest who opens a trip that isn't theirs (or no longer exists) is asked to sign in.
+  if (ready && isAnonymous && !cachedTrip && (tripError || fetchedTrip === null)) {
     return (
       <div className="min-h-screen pb-tabbar">
         <AppHeader />
@@ -349,9 +395,11 @@ function TripView() {
   const plan = trip.plan;
   const tagline = skeleton?.tagline || plan.summary;
   const locked = isLocked;
-  const openPaywall = () => setPaywallOpen(true);
+  // Paywall on preview trips, free sign-up on guest trips.
+  const openPaywall = openUnlock;
 
   return (
+    <GuestUnlockContext.Provider value={isGuest}>
     <div className="min-h-screen pb-tabbar">
       <AppHeader />
 
@@ -421,10 +469,17 @@ function TripView() {
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-copper shadow-soft">
                 <Lock className="h-4 w-4" />
               </span>
-              <span>{t("premium.banner")}</span>
+              {isGuest ? (
+                <div className="text-start">
+                  <p className="font-display text-base font-medium leading-snug">{t("guest.cta_title")}</p>
+                  <p className="text-xs text-muted-foreground">{t("guest.cta_body")}</p>
+                </div>
+              ) : (
+                <span>{t("premium.banner")}</span>
+              )}
             </div>
             <button type="button" onClick={openPaywall} className="btn btn-primary btn-sm shrink-0">
-              {t("premium.unlock")}
+              {isGuest ? t("guest.cta_button") : t("premium.unlock")}
             </button>
           </div>
         </div>
@@ -574,7 +629,16 @@ function TripView() {
         </motion.div>
       </div>
       <PaywallDialog open={paywallOpen} onOpenChange={setPaywallOpen} onSubscribed={handleSubscribed} />
+      <AuthDialog
+        open={authOpen}
+        onOpenChange={setAuthOpen}
+        title={t("guest.cta_title")}
+        description={t("guest.cta_body")}
+        defaultTab="up"
+        returnPath={`/trip/${trip.id}`}
+      />
     </div>
+    </GuestUnlockContext.Provider>
   );
 }
 

@@ -453,5 +453,11 @@
     "esim": "eSIM",
     "activities": "Tickets & activities",
     "disclosure": "Partner links — we may earn a small commission at no extra cost to you."
+  },
+  "guest": {
+    "cta_title": "Your trip is ready 🎉",
+    "cta_body": "Create a free account to unlock all days, the map, hotels and restaurants, and keep this trip.",
+    "cta_button": "Create my free account",
+    "max_days_error": "Create a free account to plan trips longer than 7 days"
   }
 }

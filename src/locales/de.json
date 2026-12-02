@@ -430,5 +430,11 @@
     "esim": "eSIM",
     "activities": "Tickets & Aktivitäten",
     "disclosure": "Partnerlinks — wir erhalten möglicherweise eine kleine Provision ohne zusätzliche Kosten für dich."
+  },
+  "guest": {
+    "cta_title": "Deine Reise ist bereit 🎉",
+    "cta_body": "Erstelle ein kostenloses Konto, um alle Tage, die Karte, Hotels und Restaurants freizuschalten und diese Reise zu behalten.",
+    "cta_button": "Mein kostenloses Konto erstellen",
+    "max_days_error": "Erstelle ein kostenloses Konto, um Reisen über 7 Tage zu planen"
   }
 }

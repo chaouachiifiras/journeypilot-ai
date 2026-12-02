@@ -3,7 +3,7 @@ import { Browser } from "@capacitor/browser";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { setAuthRemember } from "@/integrations/supabase/rememberableStorage";
-import { postLoginPath, readPendingTrip } from "@/lib/pending-trip";
+import { clearPostLoginReturn, postLoginPath, readPendingTrip } from "@/lib/pending-trip";
 
 const hasPendingTrip = () => readPendingTrip() !== null;
 
@@ -37,7 +37,14 @@ export async function signInWithPassword(email: string, password: string, rememb
   if (error) throw error;
   // The open planner generates the waiting trip in place; a reload would abort it.
   if (tripWaiting) return;
-  window.location.assign("/profile");
+  window.location.assign(takePostLoginPath());
+}
+
+/** postLoginPath(), clearing the one-shot return path so later sign-ins land on "My trips". */
+function takePostLoginPath() {
+  const path = postLoginPath();
+  clearPostLoginReturn();
+  return path;
 }
 
 type OAuthProvider = "google" | "apple";
@@ -109,7 +116,7 @@ export async function completeNativeOAuth(url: string) {
   }
   // The planner (or the root, which routes back to it) resumes the trip in place.
   if (tripWaiting) return;
-  window.location.assign("/profile");
+  window.location.assign(takePostLoginPath());
 }
 
 export async function signOut() {

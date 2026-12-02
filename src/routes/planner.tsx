@@ -47,6 +47,8 @@ const COMPANIONS = ["solo", "couple", "friends", "family"] as const;
 const WALKING = ["low", "medium", "high"] as const;
 const INTENSITY = ["relaxed", "balanced", "packed"] as const;
 const MAX_CHILDREN = 12;
+// Mirrors GUEST_MAX_DAYS on the server (Lovable 393ac9d): longer guest trips need an account.
+const GUEST_MAX_DAYS = 7;
 
 function parseChildrenCount(raw: string): number {
   const n = Math.trunc(Number(raw));
@@ -130,6 +132,8 @@ function Planner() {
   const [phase, setPhase] = useState<0 | 1 | 2>(0);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  // Optional explanation shown in the sign-in dialog (e.g. guest trips longer than 7 days).
+  const [authDescription, setAuthDescription] = useState<string | undefined>(undefined);
   const pendingPayloadRef = useRef<TripPayload | null>(null);
   const resumedRef = useRef(false);
   const [welcome, setWelcome] = useState(false);
@@ -207,6 +211,11 @@ function Planner() {
       if (message.startsWith("PAYWALL_REQUIRED")) {
         pendingPayloadRef.current = payload;
         setPaywallOpen(true);
+      } else if (!tripId && message.startsWith("GUEST_MAX_DAYS")) {
+        askSignIn(payload, "guest_max_days");
+      } else if (!tripId && message.includes("Unauthorized: sign in to create a trip.")) {
+        // Guest already used their free trip (or the per-IP guest limit): back to sign-in first.
+        askSignIn(payload, "guest_limit");
       } else if (tripId) {
         // The trip and its skeleton exist; only the detailed plan failed (often a cut
         // connection on long trips). Its page offers "Try again" without refilling the form.
@@ -258,16 +267,28 @@ function Planner() {
       food_preferences: foodPref || undefined,
       accessibility: accessibility || undefined,
     };
-    // Guests fill the whole form first; sign-in is only asked for at the very end, and the
-    // trip is generated automatically once they're back (see the effect above).
+    // Guests get their first trip (up to 7 days) without an account: the server creates it as a
+    // locked "guest" trip and the trip page asks for a free sign-up to unlock it. Longer trips,
+    // or a second guest trip, go through sign-in first (see submitTrip's error handling).
     if (isAnonymous) {
-      savePendingTrip(payload);
-      logEvent("login_prompt_shown");
-      setAuthOpen(true);
-      return;
+      if (days > GUEST_MAX_DAYS) {
+        askSignIn(payload, "guest_max_days");
+        return;
+      }
+      logEvent("guest_trip_started", { country, days });
     }
     submitTrip(payload);
   };
+
+  // Saves the form, opens sign-in, and the trip is generated automatically once they're back
+  // (see the effect above).
+  function askSignIn(payload: TripPayload, reason: "guest_max_days" | "guest_limit") {
+    savePendingTrip(payload);
+    logEvent("login_prompt_shown", { reason });
+    setAuthDescription(reason === "guest_max_days" ? t("guest.max_days_error") : undefined);
+    setAuthOpen(true);
+    setSubmitting(false);
+  }
 
   const canSubmit = !submitting && ready && countrySelected && citySelected;
 
@@ -554,7 +575,7 @@ function Planner() {
         open={authOpen}
         onOpenChange={setAuthOpen}
         title={t("auth.finish_title")}
-        description={t("auth.finish_subtitle")}
+        description={authDescription ?? t("auth.finish_subtitle")}
       />
     </div>
   );

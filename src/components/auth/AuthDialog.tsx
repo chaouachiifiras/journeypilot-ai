@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Capacitor } from "@capacitor/core";
 import { signInWithPassword, signUpWithPassword, signInWithGoogle, signInWithApple } from "@/lib/auth";
+import { setPostLoginReturn } from "@/lib/pending-trip";
 import logo from "@/assets/logo-mark.png";
 
 // Sign in with Apple is offered on iOS only: App Store guideline 4.8 requires it there
@@ -49,14 +50,24 @@ export function AuthDialog({
   onOpenChange,
   title,
   description,
+  defaultTab = "in",
+  returnPath,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   /** Overrides the default heading, e.g. "last step" when a trip is waiting for sign-in. */
   title?: string;
   description?: string;
+  /** E-mail tab shown first ("up" = create account, for the guest-trip unlock). */
+  defaultTab?: "in" | "up";
+  /** Page to come back to after signing in (instead of "My trips"). */
+  returnPath?: string;
 }) {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (open && returnPath) setPostLoginReturn(returnPath);
+  }, [open, returnPath]);
   const [confirmSent, setConfirmSent] = useState(false);
   // E-mail sign-up sends the user out of the app to confirm their address, so Google comes
   // first and the e-mail forms only show on demand.
@@ -181,7 +192,7 @@ export function AuthDialog({
                 {t("auth.continue_with_email")}
               </Button>
             ) : (
-            <Tabs defaultValue="in">
+            <Tabs key={defaultTab} defaultValue={defaultTab}>
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="in">{t("auth.sign_in")}</TabsTrigger>
                 <TabsTrigger value="up">{t("auth.sign_up")}</TabsTrigger>
