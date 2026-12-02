@@ -21,14 +21,7 @@ import { completeNativeOAuth } from "@/lib/auth";
 import { readPendingTrip } from "@/lib/pending-trip";
 import { useAnonSession } from "@/lib/anon-session";
 import { ensureRevenueCatIdentity } from "@/lib/revenuecat-identity";
-import { installDebugCapture } from "@/lib/debug-console";
-import { DebugConsole } from "@/components/dev/DebugConsole";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
-
-// iOS / test builds only (no-op elsewhere): start recording JS errors as early as possible.
-if (typeof window !== "undefined") installDebugCapture();
-// Travel Copilot entry point hidden for free launch; re-enable by mounting <FloatingCopilot /> (premium gate later).
-// import { FloatingCopilot } from "@/components/copilot/FloatingCopilot";
 
 function NotFoundComponent() {
   return (
@@ -165,8 +158,6 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
-      {/* <FloatingCopilot /> — intentionally hidden; preserved for future Premium reactivation */}
-      <DebugConsole />
       <UpdatePrompt />
       <Toaster position="top-center" richColors toastOptions={{ style: { borderRadius: 16, fontFamily: "var(--font-body)" } }} />
     </QueryClientProvider>

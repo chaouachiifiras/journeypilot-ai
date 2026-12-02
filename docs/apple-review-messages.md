@@ -1,3 +1,28 @@
+# Messages for Apple App Review
+
+## 0. Reply to the 5.6 rejection of 1.2 (1 Dec 2026) — App Review page, Resolution Center
+
+> Hello App Review team,
+>
+> Thank you for your message. We take guideline 5.6 seriously and want to be fully transparent.
+>
+> We believe the feature you identified is an internal error log we used while developing the iOS version. We don't own a Mac, so we could not use Safari Web Inspector to see JavaScript errors on an iPhone. We added a small panel listing the app's technical errors and opened it by tapping the header logo 7 times. It had no function for users: no content, purchases, settings or behavior changes. It only showed error messages. We should not have left it in the release build, and we apologize.
+>
+> We have removed it completely from the app (iOS and Android). The new build no longer contains any hidden gesture, panel or debug code.
+>
+> To be clear about how the app works, a few parts depend on our server and are the same for all users:
+> - the free plan: the first generated trip is complete; later trips show a free preview (first two days) and the rest is unlocked by the JourneyPilot AI Premium subscription (In-App Purchase);
+> - ready-made sample trips on the home screen (Rome, Istanbul, Marrakech, Tokyo);
+> - booking links to partner websites (flights, car rental, eSIM, tickets), opened in Safari.
+> All of these are described in the review notes of our next submission, with steps to test each one.
+>
+> If there is anything else you saw that looked hidden, please tell us and we will remove or document it. We also requested an App Review appointment on December 10 and would be glad to show the app.
+>
+> Best regards,
+> Firas Chaouachi
+
+---
+
 # Messages for Apple App Review (iOS 1.2)
 
 App: JourneyPilot AI, Apple ID **6826858255**, iOS 1.2 (build 9), submitted 16 Nov 2026, "Waiting for Review".

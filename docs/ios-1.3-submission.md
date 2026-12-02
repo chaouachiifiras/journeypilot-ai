@@ -39,7 +39,7 @@ Kept from 1.2: Add to Calendar, share sheet, Apple Maps directions, offline trip
 
 Hello,
 
-JourneyPilot AI is an original AI travel planner and my only app. Version 1.3 builds on the iPhone features of 1.2 (Add to Calendar, share sheet, Apple Maps directions, offline trips) and adds:
+JourneyPilot AI is an original AI travel planner and my only app. About the 5.6 issue on 1.2: the internal error log that opened by tapping the logo 7 times (a debugging aid, with no user function) has been removed entirely. This build has no hidden gestures, panels or features: everything is listed below. Version 1.3 builds on the iPhone features of 1.2 (Add to Calendar, share sheet, Apple Maps directions, offline trips) and adds:
 
 - Ready-made sample trips (Rome, Istanbul, Marrakech, Tokyo) on the home screen. Anyone can open them without an account, with a day-by-day itinerary, map, photo spots and budget. "Make this trip mine" opens the planner prefilled.
 - Booking links for flights, car rental, eSIM and attraction tickets. These are affiliate links to partner websites, opened in Safari; nothing is sold inside the app (guideline 3.1.3(e)).
