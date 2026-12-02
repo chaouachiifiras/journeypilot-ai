@@ -432,6 +432,7 @@
     "cta_button": "创建我的免费账号",
     "max_days_error": "创建免费账号即可规划超过 7 天的行程"
   },
+  "reminders": {"d1_title":"你的旅行在等你 ✈️","d1_body":"你的{{city}}行程已准备好，再看一眼，准备出发吧！","d3_title":"下一站去哪儿？🌍","d3_body":"用 JourneyPilot AI，30 秒规划你的下一次旅行。"},
   "upsell": {
     "title": "✨ 升级 Premium",
     "body": "无限行程、查看每一天的完整安排、解锁全部隐藏宝藏和拍照机位。",

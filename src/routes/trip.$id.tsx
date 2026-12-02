@@ -17,6 +17,7 @@ import { AuthDialog } from "@/components/auth/AuthDialog";
 import { PremiumUpsellCard } from "@/components/paywall/PremiumUpsellCard";
 import { PREMIUM_STATUS_QUERY_KEY } from "@/lib/premium.functions";
 import { logEvent } from "@/lib/analytics";
+import { askReminderPermissionOnce, rememberLastTrip } from "@/lib/reminders";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -297,6 +298,15 @@ function TripView() {
   // the locks then offer a free sign-up, and the server unlocks it once the user has an account.
   const isGuest = isLocked && Boolean((data as { guest?: boolean } | null | undefined)?.guest);
   guestRef.current = isGuest;
+
+  // Re-engagement reminders: remember this trip for the J+1 reminder, and ask the
+  // notification permission once, on the first ready trip (native only).
+  const readyCity = tripData?.status === "ready" ? tripData.city : undefined;
+  useEffect(() => {
+    if (!readyCity) return;
+    rememberLastTrip(id, readyCity);
+    void askReminderPermissionOnce();
+  }, [id, readyCity]);
 
   useEffect(() => {
     if (paywall === "1" && isLocked && !isGuest && !autoOpenedPaywallRef.current) {

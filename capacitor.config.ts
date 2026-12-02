@@ -14,6 +14,11 @@ const config: CapacitorConfig = {
     CapacitorHttp: {
       enabled: true,
     },
+    // Re-engagement reminders (2.8): white plane in the status bar, brand green accent.
+    LocalNotifications: {
+      smallIcon: "ic_stat_journeypilot",
+      iconColor: "#0f4a3e",
+    },
   },
   android: {
     buildOutputDir: "android/app/build/outputs",

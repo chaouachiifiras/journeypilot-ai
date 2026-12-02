@@ -460,6 +460,7 @@
     "cta_button": "Créer mon compte gratuit",
     "max_days_error": "Créez un compte gratuit pour planifier des voyages de plus de 7 jours"
   },
+  "reminders": {"d1_title":"Ton voyage t'attend ✈️","d1_body":"Ton itinéraire pour {{city}} est prêt. Jette un œil et prépare ton départ !","d3_title":"Où veux-tu aller ensuite ? 🌍","d3_body":"Prépare ton prochain voyage en 30 secondes avec JourneyPilot AI."},
   "upsell": {
     "title": "✨ Passez à Premium",
     "body": "Voyages illimités, tous les jours de chaque itinéraire, toutes les pépites cachées et les spots photo.",

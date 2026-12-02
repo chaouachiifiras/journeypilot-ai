@@ -437,6 +437,7 @@
     "cta_button": "Mijn gratis account aanmaken",
     "max_days_error": "Maak een gratis account aan om reizen langer dan 7 dagen te plannen"
   },
+  "reminders": {"d1_title":"Je reis wacht op je ✈️","d1_body":"Je reisplan voor {{city}} staat klaar. Bekijk het nog eens!","d3_title":"Waar ga je hierna heen? 🌍","d3_body":"Plan je volgende reis in 30 seconden met JourneyPilot AI."},
   "upsell": {
     "title": "✨ Ga voor Premium",
     "body": "Onbeperkt reizen, elke dag van elke route, alle verborgen parels en fotospots.",

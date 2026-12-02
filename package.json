@@ -24,6 +24,7 @@
     "@capacitor/browser": "^8",
     "@capacitor/core": "^8.5.1",
     "@capacitor/ios": "^8.5.1",
+    "@capacitor/local-notifications": "^8",
     "@capacitor/share": "8.0.3",
     "@capawesome/capacitor-app-update": "8.1.1",
     "@ebarooni/capacitor-calendar": "8.10.0",

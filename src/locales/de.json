@@ -437,6 +437,7 @@
     "cta_button": "Mein kostenloses Konto erstellen",
     "max_days_error": "Erstelle ein kostenloses Konto, um Reisen über 7 Tage zu planen"
   },
+  "reminders": {"d1_title":"Deine Reise wartet ✈️","d1_body":"Dein Reiseplan für {{city}} ist fertig. Schau ihn dir noch einmal an!","d3_title":"Wohin als Nächstes? 🌍","d3_body":"Plane deine nächste Reise in 30 Sekunden mit JourneyPilot AI."},
   "upsell": {
     "title": "✨ Hol dir Premium",
     "body": "Unbegrenzte Reisen, alle Tage jeder Route, alle Geheimtipps und Fotospots.",

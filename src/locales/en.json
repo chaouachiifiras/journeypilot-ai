@@ -460,6 +460,7 @@
     "cta_button": "Create my free account",
     "max_days_error": "Create a free account to plan trips longer than 7 days"
   },
+  "reminders": {"d1_title":"Your trip is waiting ✈️","d1_body":"Your itinerary for {{city}} is ready. Take another look and get set to go!","d3_title":"Where to next? 🌍","d3_body":"Plan your next trip in 30 seconds with JourneyPilot AI."},
   "upsell": {
     "title": "✨ Go Premium",
     "body": "Unlimited trips, every day of every itinerary, all hidden gems and photo spots.",

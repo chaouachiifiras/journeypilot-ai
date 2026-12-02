@@ -22,6 +22,7 @@ import { readPendingTrip } from "@/lib/pending-trip";
 import { useAnonSession } from "@/lib/anon-session";
 import { ensureRevenueCatIdentity } from "@/lib/revenuecat-identity";
 import { UpdatePrompt } from "@/components/update/UpdatePrompt";
+import { onReminderTap, rescheduleReminders } from "@/lib/reminders";
 
 function NotFoundComponent() {
   return (
@@ -149,6 +150,22 @@ function RootComponent() {
       sub.then((s) => s.remove());
     };
   }, []);
+  // Re-engagement reminders: every open/resume pushes J+1 and J+3 back, so only inactive
+  // users get them; a tapped reminder opens its trip or the planner.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    void rescheduleReminders();
+    const resume = CapacitorApp.addListener("resume", () => {
+      void rescheduleReminders();
+    });
+    const stopTap = onReminderTap((path) => {
+      void router.navigate({ to: path });
+    });
+    return () => {
+      resume.then((s) => s.remove());
+      stopTap();
+    };
+  }, [router]);
   // Only real (signed-in) accounts can ever create a trip or hold an entitlement — no need
   // to link an anonymous session's uid to RevenueCat.
   useEffect(() => {
