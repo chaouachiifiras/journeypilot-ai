@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import { Loader2, Crown, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -7,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { logEvent } from "@/lib/analytics";
+import { PREMIUM_STATUS_QUERY_KEY } from "@/lib/premium.functions";
 
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.journeypilot.ai";
 // App Store guideline 3.1.2 asks subscription screens to link the Terms of Use (EULA) and
@@ -43,6 +45,13 @@ export function PaywallDialog({
   onSubscribed: () => void;
 }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  // Every paywall (account menu, planner, chat, trip, My trips) refreshes the server-side
+  // Premium status, so the upsell card disappears right after a purchase or restore.
+  const subscribed = () => {
+    void queryClient.invalidateQueries({ queryKey: PREMIUM_STATUS_QUERY_KEY });
+    onSubscribed();
+  };
   const isNative = Capacitor.isNativePlatform();
   const [loading, setLoading] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -102,7 +111,7 @@ export function PaywallDialog({
           currency: pkg.product.currencyCode,
           item_id: pkg.product.identifier,
         });
-        onSubscribed();
+        subscribed();
       }
     } catch (err: unknown) {
       const userCancelled = typeof err === "object" && err !== null && "userCancelled" in err && (err as { userCancelled?: boolean }).userCancelled;
@@ -119,7 +128,7 @@ export function PaywallDialog({
       const { Purchases } = await import("@revenuecat/purchases-capacitor");
       const { customerInfo } = await Purchases.restorePurchases();
       if (customerInfo.entitlements.active[ENTITLEMENT_ID]) {
-        onSubscribed();
+        subscribed();
       } else {
         toast(t("paywall.restore_none"));
       }
