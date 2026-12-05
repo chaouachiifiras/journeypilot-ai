@@ -47,6 +47,8 @@ const COMPANIONS = ["solo", "couple", "friends", "family"] as const;
 const WALKING = ["low", "medium", "high"] as const;
 const INTENSITY = ["relaxed", "balanced", "packed"] as const;
 const MAX_CHILDREN = 12;
+/** Longest wait on the generating screen before handing over to the (polling) trip page. */
+const PLAN_WAIT_MS = 90_000;
 // Mirrors GUEST_MAX_DAYS on the server (Lovable 393ac9d): longer guest trips need an account.
 const GUEST_MAX_DAYS = 7;
 
@@ -198,14 +200,33 @@ function Planner() {
       const skeleton = (await createSkeleton({ data: previewPayload })) as { id: string; preview?: boolean };
       tripId = skeleton.id;
       setPhase(1);
-      await createPlan({ data: { ...previewPayload, id: skeleton.id } });
-      logEvent("trip_generated", { country: payload.country, days: payload.days, preview: skeleton.preview ? 1 : 0 });
+      const logGenerated = () =>
+        logEvent("trip_generated", { country: payload.country, days: payload.days, preview: skeleton.preview ? 1 : 0 });
+      const openTrip = () =>
+        navigate({
+          to: "/trip/$id",
+          params: { id: skeleton.id },
+          ...(skeleton.preview ? { search: { paywall: "1" } } : {}),
+        });
+      // On mobile networks a long request can be cut without the app noticing, which used
+      // to leave this screen spinning for minutes. Past PLAN_WAIT_MS the trip page takes
+      // over: it polls the trip and shows it when ready, or "Try again" if it failed.
+      const planCall = createPlan({ data: { ...previewPayload, id: skeleton.id } });
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const outcome = await Promise.race([
+        planCall.then(() => "done" as const),
+        new Promise<"slow">((resolve) => {
+          timer = setTimeout(() => resolve("slow"), PLAN_WAIT_MS);
+        }),
+      ]).finally(() => clearTimeout(timer));
+      if (outcome === "slow") {
+        planCall.then(logGenerated, () => {});
+        openTrip();
+        return;
+      }
+      logGenerated();
       setPhase(2);
-      navigate({
-        to: "/trip/$id",
-        params: { id: skeleton.id },
-        ...(skeleton.preview ? { search: { paywall: "1" } } : {}),
-      });
+      openTrip();
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       if (message.startsWith("PAYWALL_REQUIRED")) {

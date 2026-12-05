@@ -102,6 +102,8 @@ const PHOTO_MODES = ["all", "instagram", "cinematic", "luxury", "romantic", "nig
 
 const TAB_KEYS = TABS.map((tb) => tb.key);
 const SWIPE_MIN_DISTANCE = 60;
+/** Longest "Try again" spinner: the server bounds a plan to ~3 min (AI timeouts + fallback). */
+const RETRY_WAIT_MS = 180_000;
 const SWIPE_MAX_VERTICAL_RATIO = 0.6; // swipe must be mostly horizontal, not a scroll
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -146,12 +148,22 @@ function TripView() {
 
   // A failed (or stuck) generation keeps the trip and its skeleton: only the detailed
   // plan is regenerated, from the parameters stored on the trip.
+  // While retrying, the trip is polled too (see refetchInterval), so a plan that lands while
+  // the request itself was cut (mobile networks) still shows up; past RETRY_WAIT_MS the
+  // spinner gives up and "Try again" comes back.
   const retryGeneration = async () => {
     setRetrying(true);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      await retryPlan({ data: { id } });
+      const outcome = await Promise.race([
+        retryPlan({ data: { id } }).then(() => "done" as const),
+        new Promise<"slow">((resolve) => {
+          timer = setTimeout(() => resolve("slow"), RETRY_WAIT_MS);
+        }),
+      ]).finally(() => clearTimeout(timer));
       await queryClient.invalidateQueries({ queryKey: ["trip", id] });
       await queryClient.invalidateQueries({ queryKey: ["trips"] });
+      if (outcome === "slow") toast.error(t("retry.failed"));
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       toast.error(message.startsWith("PAYWALL_REQUIRED") ? message.replace(/^PAYWALL_REQUIRED:\s*/, "") : t("retry.failed"));
@@ -248,7 +260,7 @@ function TripView() {
     retry: cachedTrip ? 1 : 3,
     refetchInterval: (q) => {
       const s = (q.state.data as { status?: string } | undefined)?.status;
-      return s === "pending" ? 2500 : false;
+      return s === "pending" || (retrying && s !== "ready") ? 2500 : false;
     },
     queryFn: async () => {
       const row = await fetchTrip({ data: { id } });
@@ -374,7 +386,7 @@ function TripView() {
     access?: string; locked?: boolean;
   };
 
-  if (trip.status === "pending" || retrying) {
+  if (trip.status === "pending" || (retrying && trip.status !== "ready")) {
     return (
       <div className="min-h-screen pb-tabbar">
         <AppHeader />
