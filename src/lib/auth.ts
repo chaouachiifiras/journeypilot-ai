@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { setAuthRemember } from "@/integrations/supabase/rememberableStorage";
 import { clearPostLoginReturn, postLoginPath, readPendingTrip } from "@/lib/pending-trip";
+import { claimGuestTrips } from "@/lib/trips.functions";
+import { logEvent } from "@/lib/analytics";
 
 const hasPendingTrip = () => readPendingTrip() !== null;
 
@@ -11,6 +13,73 @@ const hasPendingTrip = () => readPendingTrip() !== null;
 // domain, not a custom scheme — /auth-callback is a bounce page that hands
 // the result off to com.journeypilot.ai://auth-callback (see routes/auth-callback.tsx).
 const NATIVE_REDIRECT = "https://personal-trip-creator.lovable.app/auth-callback";
+
+const GUEST_CLAIM_KEY = "jp_guest_claim";
+const GUEST_CLAIM_TTL_MS = 60 * 60 * 1000;
+const GUEST_TOKEN_MIN_LIFETIME_MS = 15 * 60 * 1000;
+
+type SessionUserLike = { id: string; is_anonymous?: boolean } | null | undefined;
+
+/**
+ * Remembers the current guest session before a sign-in that may replace it with a
+ * different user, so the guest's trip can be moved to that account afterwards
+ * (manual identity linking is disabled on the backend, so linkIdentity always falls back).
+ */
+async function saveGuestClaim(): Promise<void> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    let session = data.session;
+    if (!session?.user.is_anonymous) return;
+    // The token must still be valid when the sign-in round trip ends.
+    if ((session.expires_at ?? 0) * 1000 - Date.now() < GUEST_TOKEN_MIN_LIFETIME_MS) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      if (refreshed.session?.user.id === session.user.id) session = refreshed.session;
+    }
+    localStorage.setItem(
+      GUEST_CLAIM_KEY,
+      JSON.stringify({ token: session.access_token, userId: session.user.id, savedAt: Date.now() }),
+    );
+  } catch (err) {
+    console.error("[guest-claim] could not save guest session", err);
+  }
+}
+
+let guestClaimInFlight: Promise<number> | null = null;
+
+/**
+ * After a real sign-in, moves the saved guest session's trip to the signed-in account.
+ * Runs at most once per saved guest session and never throws. Resolves to the number
+ * of trips moved.
+ */
+export function claimSavedGuestTrips(user?: SessionUserLike): Promise<number> {
+  if (guestClaimInFlight) return guestClaimInFlight;
+  guestClaimInFlight = (async () => {
+    try {
+      const raw = localStorage.getItem(GUEST_CLAIM_KEY);
+      if (!raw) return 0;
+      let current = user;
+      if (current === undefined) {
+        const { data } = await supabase.auth.getSession();
+        current = data.session?.user;
+      }
+      // Still a guest (sign-in cancelled or not finished): keep the saved session for later.
+      if (!current || current.is_anonymous) return 0;
+      localStorage.removeItem(GUEST_CLAIM_KEY);
+      const saved = JSON.parse(raw) as { token?: string; userId?: string; savedAt?: number };
+      if (!saved.token || !saved.userId || saved.userId === current.id) return 0;
+      if (!saved.savedAt || Date.now() - saved.savedAt > GUEST_CLAIM_TTL_MS) return 0;
+      const result = await claimGuestTrips({ data: { guestToken: saved.token } });
+      if (result.claimed > 0) logEvent("guest_trip_claimed", { count: result.claimed });
+      return result.claimed;
+    } catch (err) {
+      console.error("[guest-claim] failed", err);
+      return 0;
+    }
+  })().finally(() => {
+    guestClaimInFlight = null;
+  });
+  return guestClaimInFlight;
+}
 
 /** Signs up (or upgrades the current anonymous session) with email + password. */
 export async function signUpWithPassword(email: string, password: string) {
@@ -33,8 +102,10 @@ export async function signInWithPassword(email: string, password: string, rememb
   // Read before signing in: the planner consumes the pending trip as soon as the session
   // flips to signed-in, so reading it afterwards races with that.
   const tripWaiting = hasPendingTrip();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  await saveGuestClaim();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
+  await claimSavedGuestTrips(data.user);
   // The open planner generates the waiting trip in place; a reload would abort it.
   if (tripWaiting) return;
   window.location.assign(takePostLoginPath());
@@ -70,6 +141,7 @@ async function signInWithOAuthProvider(provider: OAuthProvider) {
   const anon = sessionData.session?.user.is_anonymous ?? false;
   const redirectTo = native ? NATIVE_REDIRECT : `${window.location.origin}${postLoginPath()}`;
   const options = { redirectTo, skipBrowserRedirect: native };
+  if (anon) await saveGuestClaim();
 
   let result = anon
     ? await supabase.auth.linkIdentity({ provider, options })
@@ -114,6 +186,7 @@ export async function completeNativeOAuth(url: string) {
     toast.error(error.message);
     return;
   }
+  await claimSavedGuestTrips();
   // The planner (or the root, which routes back to it) resumes the trip in place.
   if (tripWaiting) return;
   window.location.assign(takePostLoginPath());

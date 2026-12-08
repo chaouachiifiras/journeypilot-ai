@@ -17,7 +17,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import "@/lib/i18n";
 import i18n, { applyLangDir } from "@/lib/i18n";
-import { completeNativeOAuth } from "@/lib/auth";
+import { claimSavedGuestTrips, completeNativeOAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
 import { readPendingTrip } from "@/lib/pending-trip";
 import { useAnonSession } from "@/lib/anon-session";
 import { ensureRevenueCatIdentity } from "@/lib/revenuecat-identity";
@@ -172,6 +173,24 @@ function RootComponent() {
     if (!ready || !userId || isAnonymous) return;
     ensureRevenueCatIdentity(userId);
   }, [ready, userId, isAnonymous]);
+  useEffect(() => {
+    // After a sign-in that replaced a guest session (OAuth return), move the guest's trip
+    // to the signed-in account, then refresh the trip queries.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" && event !== "INITIAL_SESSION") return;
+      const user = session?.user;
+      if (!user || user.is_anonymous) return;
+      // Deferred: calling back into the auth client inside its own callback can deadlock.
+      setTimeout(() => {
+        void claimSavedGuestTrips(user).then((claimed) => {
+          if (claimed <= 0) return;
+          void queryClient.invalidateQueries({ queryKey: ["trip"] });
+          void queryClient.invalidateQueries({ queryKey: ["trips"] });
+        });
+      }, 0);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [queryClient]);
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />

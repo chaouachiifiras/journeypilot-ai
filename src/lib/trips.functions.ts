@@ -414,6 +414,37 @@ export const listTrips = createServerFn({ method: "GET" })
     return rows;
   });
 
+/**
+ * Moves the trip a guest made to the account they just signed into (Google, Apple or an
+ * existing email account replace the guest session with a different user).
+ * The authoritative implementation runs on the Lovable server (trip-access.server.ts
+ * moveGuestTrips, commit dbedb65); this declaration keeps the same server-function id so
+ * the native app can call it. Invalid, expired or non-guest tokens claim nothing.
+ */
+export const claimGuestTrips = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ guestToken: z.string().min(1).max(8192) }).parse(raw))
+  .handler(async ({ data, context }): Promise<{ claimed: number; tripIds: string[] }> => {
+    const { userId } = context;
+    const claims = context.claims as { is_anonymous?: boolean } | undefined;
+    if (claims?.is_anonymous) throw new Error("Unauthorized: sign in to claim a guest trip.");
+    const none = { claimed: 0, tripIds: [] as string[] };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: guest, error: guestErr } = await supabaseAdmin.auth.getUser(data.guestToken);
+    const guestUser = guest?.user;
+    if (guestErr || !guestUser || guestUser.is_anonymous !== true || guestUser.id === userId) return none;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: moved, error } = await (supabaseAdmin as any)
+      .from("trips")
+      .update({ user_id: userId, access: "full" })
+      .eq("user_id", guestUser.id)
+      .eq("access", "guest")
+      .select("id");
+    if (error) throw new Error(error.message);
+    const tripIds = ((moved ?? []) as { id: string }[]).map((r) => r.id);
+    return { claimed: tripIds.length, tripIds };
+  });
+
 export const getTrip = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
