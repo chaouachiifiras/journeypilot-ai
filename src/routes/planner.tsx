@@ -18,7 +18,7 @@ import { PlaceAutocomplete, type AutocompleteOption } from "@/components/planner
 import { useAnonSession } from "@/lib/anon-session";
 import { logEvent } from "@/lib/analytics";
 import { takePlannerWelcome } from "@/lib/first-launch";
-import { generateTripSkeleton, generateTripPlan } from "@/lib/trips.functions";
+import { generateTripSkeleton, generateTripPlan, listTrips } from "@/lib/trips.functions";
 import { searchCities } from "@/lib/geocoding.functions";
 import { getCountryOptions, filterCountries } from "@/lib/countries";
 import { cityExamplesFor } from "@/lib/city-examples";
@@ -49,6 +49,10 @@ const INTENSITY = ["relaxed", "balanced", "packed"] as const;
 const MAX_CHILDREN = 12;
 /** Longest wait on the generating screen before handing over to the (polling) trip page. */
 const PLAN_WAIT_MS = 90_000;
+/** Server error for a guest who already has a trip (Lovable trip-access.server.ts). */
+const GUEST_UNAUTHORIZED = "Unauthorized: sign in to create a trip.";
+/** How recent a guest trip must be to count as the one the current request created. */
+const JUST_CREATED_MS = 5 * 60 * 1000;
 // Mirrors GUEST_MAX_DAYS on the server (Lovable 393ac9d): longer guest trips need an account.
 const GUEST_MAX_DAYS = 7;
 
@@ -93,6 +97,7 @@ function Planner() {
   const { ready, isAnonymous } = useAnonSession();
   const createSkeleton = useServerFn(generateTripSkeleton);
   const createPlan = useServerFn(generateTripPlan);
+  const fetchTrips = useServerFn(listTrips);
   const fetchCities = useServerFn(searchCities);
 
   const prefill = Route.useSearch();
@@ -138,6 +143,8 @@ function Planner() {
   const [authDescription, setAuthDescription] = useState<string | undefined>(undefined);
   const pendingPayloadRef = useRef<TripPayload | null>(null);
   const resumedRef = useRef(false);
+  // Set synchronously so a fast double tap cannot start two trips before `submitting` re-renders.
+  const submitLockRef = useRef(false);
   const [welcome, setWelcome] = useState(false);
 
   // Funnel step 1: the planner form is shown (anonymous visitors included).
@@ -190,14 +197,49 @@ function Planner() {
     else e.currentTarget.blur();
   };
 
+  /**
+   * A guest trip created in the last few minutes for this city, if any. On a cut mobile
+   * connection the phone's network layer can send the creation request a second time: the
+   * first copy creates the guest trip and the second is refused as a "second guest trip",
+   * which is the only answer the app sees.
+   */
+  const findJustCreatedGuestTrip = async (payload: TripPayload) => {
+    try {
+      const rows = (await fetchTrips()) as Array<{ id: string; city: string; status: string; created_at: string }>;
+      const recent = rows.find(
+        (r) => r.city === payload.city && Date.now() - new Date(r.created_at).getTime() < JUST_CREATED_MS,
+      );
+      return recent ?? null;
+    } catch {
+      return null;
+    }
+  };
+
   const submitTrip = async (payload: TripPayload) => {
+    if (submitLockRef.current) return;
+    submitLockRef.current = true;
     setSubmitting(true);
     setPhase(0);
     let tripId: string | null = null;
     try {
       // preview_ok: past the free trip, the server creates a locked preview instead of refusing.
       const previewPayload = { ...payload, preview_ok: true };
-      const skeleton = (await createSkeleton({ data: previewPayload })) as { id: string; preview?: boolean };
+      let skeleton: { id: string; preview?: boolean };
+      try {
+        skeleton = (await createSkeleton({ data: previewPayload })) as { id: string; preview?: boolean };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        const existing = isAnonymous && message.includes(GUEST_UNAUTHORIZED)
+          ? await findJustCreatedGuestTrip(payload)
+          : null;
+        if (!existing) throw err;
+        logEvent("guest_trip_recovered", { status: existing.status });
+        if (existing.status === "ready") {
+          navigate({ to: "/trip/$id", params: { id: existing.id } });
+          return;
+        }
+        skeleton = { id: existing.id };
+      }
       tripId = skeleton.id;
       setPhase(1);
       const logGenerated = () =>
@@ -234,7 +276,7 @@ function Planner() {
         setPaywallOpen(true);
       } else if (!tripId && message.startsWith("GUEST_MAX_DAYS")) {
         askSignIn(payload, "guest_max_days");
-      } else if (!tripId && message.includes("Unauthorized: sign in to create a trip.")) {
+      } else if (!tripId && message.includes(GUEST_UNAUTHORIZED)) {
         // Guest already used their free trip (or the per-IP guest limit): back to sign-in first.
         askSignIn(payload, "guest_limit");
       } else if (tripId) {
@@ -246,6 +288,8 @@ function Planner() {
         toast.error(message || t("planner.errors.generate_failed"));
       }
       setSubmitting(false);
+    } finally {
+      submitLockRef.current = false;
     }
   };
 
